@@ -22,3 +22,15 @@ WORLD_BANK_INDICATORS = {
         "unit_sq": "Përqindje",
     },
 }
+
+
+# ASKdata (Agjensia e Statistikave te Kosoves ) - PxWeb API v1 versioni shqip
+ASK_API_BASE_URL = "https://askdata.rks-gov.net/api/v1/sq/ASKdata"
+
+# Register id -> path i tabeles perfundi URLs baze (kopjuar prej ASKdata API panel).
+ASK_TABLES = {
+    "POP-01": {
+        "path": "Census population/1_Demographic_Characteristics/tab05census.px",
+        "title_sq": "Popullsia sipas komunës, gjinisë dhe grupmoshës, 2011 dhe 2024",
+    },
+}
