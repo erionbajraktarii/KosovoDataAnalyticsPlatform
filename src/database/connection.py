@@ -1,10 +1,11 @@
 """Ben lidhjen python me SQL"""
+from functools import lru_cache
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL, Engine
 
 from config import settings
 
-
+@lru_cache(maxsize=1)
 def get_engine() -> Engine:
     """Ktheje nje engine te SQLAlchemy per databazen e KosovoAnalytics
 

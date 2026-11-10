@@ -1,4 +1,6 @@
 """Downladon indicator t'world bank te kosoves edhe i run dhanat raw (ashtu siq jan me gabime) ne shtrresen bronze"""
+from datetime import date
+import requests
 import json
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -12,11 +14,13 @@ from config.sources import (
     WORLD_BANK_INDICATORS,
     WORLD_BANK_START_YEAR,
 )
+from src.database import audit
+from src.utils.file_utils import save_bronze_json, utc_now_iso
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
-OUTPUT_DIR = settings.BRONZE_DIR / "world_bank"
+PIPELINE_NAME = "world_bank"
 PER_PAGE = 1000      # mjaft e madhe sa per nje faqe te mbaj te gjith serit
 TIMEOUT_SECONDS = 30
 MAX_PAGES = 50       # stop per siguri qe t'mos bon loop nje bug gjith kohen
@@ -39,7 +43,7 @@ def fetch_indicator(indicator_code: str) -> dict:
     pages = []
     while True:
         response = requests.get(url, params=params, timeout=TIMEOUT_SECONDS)
-        response.raise_for_status()  # stop on HTTP errors such as 404 or 500
+        response.raise_for_status()  # stop ne erroret e HTTPs p.sh 404 ose 500
         payload = response.json()
 
         # Errorat kthehen si [{"message": [{"id": "120", "key": "Invalid value", ...}]}]
@@ -62,35 +66,31 @@ def fetch_indicator(indicator_code: str) -> dict:
         "indicator_code": indicator_code,
         "request_url": url,
         "request_params": {k: v for k, v in params.items() if k != "page"},
-        "downloaded_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "downloaded_at_utc": utc_now_iso(),
         "total_records": int(pages[0][0]["total"]),
         "pages": pages,  # pergjigjet e API's, te pandryshume
     }
 
-
-def save_raw(result: dict) -> Path:
-    """bone save ni download si ni JSON file ne data/bronze/world_bank/."""
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    file_name = f"{result['indicator_code'].replace('.', '_')}_{stamp}.json"
-    path = OUTPUT_DIR / file_name
-    path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    return path
-
-
-def run() -> list[Path]:
-    """Downlado te gjith indicators te konfigurum, nje e deshtume nuk i prish tgjitha"""
+def run() -> list:
+    """Downloado gjith indicators te konfigurum. Nje deshtim nuk i nal te tjeret."""
     saved, failed = [], []
-    for code in WORLD_BANK_INDICATORS:
+    for code, details in WORLD_BANK_INDICATORS.items():
+        run_id = audit.start_run(PIPELINE_NAME, details["register_id"])
         try:
             result = fetch_indicator(code)
-            path = save_raw(result)
+            path = save_bronze_json(result, "world_bank", code)
             logger.info("%s: saved %s records to %s", code, result["total_records"], path.name)
             if result["total_records"] == 0:
-                logger.warning("%s: API nuk kthej te dhena per Kosoven", code)
+                logger.warning("%s: API nuk kthej ndonje te dhene per Kosoven", code)
+            audit.finish_run(
+                run_id, "Succeeded",
+                rows_read=result["total_records"],
+                output_file=str(path.relative_to(settings.PROJECT_ROOT)),
+            )
             saved.append(path)
         except (requests.RequestException, WorldBankAPIError, KeyError, ValueError) as error:
-            logger.error("%s: download deshtoj - %s", code, error)
+            logger.error("%s: download failed - %s", code, error)
+            audit.finish_run(run_id, "Failed", error_message=str(error))
             failed.append(code)
 
     logger.info("World Bank finished: %s saved, %s failed", len(saved), len(failed))
