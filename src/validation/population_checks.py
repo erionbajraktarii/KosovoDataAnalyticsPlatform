@@ -10,7 +10,7 @@ def municipalities_vs_kosovo_total(df: pd.DataFrame) -> pd.DataFrame:
     Bon return vetem kombinimet qe dallojn (tabela empty = e gjitha shtohet).
     Komunat e munguara(NULL) ngjehen si 0 ne shum, pra numrimi i 2011 mbulon vetem komunat qe jane numruars.
     """
-    keys = ["year", "sex_code", "age_group_code"]
+    keys = ["register_id", "year", "sex_code", "age_group_code"]
     is_total = df["municipality_code_ask"] == KOSOVO_TOTAL_CODE
 
     kosovo = df[is_total].set_index(keys)["population"].rename("kosovo_total")

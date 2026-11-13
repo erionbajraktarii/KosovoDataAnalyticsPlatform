@@ -33,4 +33,9 @@ ASK_TABLES = {
         "path": "Census population/1_Demographic_Characteristics/tab05census.px",
         "title_sq": "Popullsia sipas komunës, gjinisë dhe grupmoshës, 2011 dhe 2024",
     },
+    "POP-04": {
+        "path": "Census population/1_Demographic_Characteristics/tab04census.px",
+        "title_sq": "Popullsia sipas komunës, gjinisë dhe grupmoshës 2024 (me vlerësim)",
+    },
+
 }

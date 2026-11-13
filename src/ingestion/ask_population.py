@@ -11,7 +11,7 @@ from src.utils.logger import get_logger
 logger = get_logger(__name__)
 
 PIPELINE_NAME =  "ask_population"
-POPULATION_TABLES = ["POP-01"]  # regjistron id nga docs/regjistri_i_burimeve.csv
+POPULATION_TABLES = ["POP-01", "POP-04"]  # regjistron id nga docs/regjistri_i_burimeve.csv
 
 
 def fetch_table(register_id: str) -> dict:
