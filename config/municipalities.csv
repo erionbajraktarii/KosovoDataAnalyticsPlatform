@@ -1,0 +1,40 @@
+municipality_code,name_sq,ask_code,ask_names,is_kosovo_total,is_northern
+KOS,Kosova,0,KOSOVA,1,0
+DEC,Deçan,1,Deçan,0,0
+GJA,Gjakovë,2,Gjakovë,0,0
+GLL,Gllogovc,3,Gllogoc|Gllogovc,0,0
+GJI,Gjilan,4,Gjilan,0,0
+DRA,Dragash,5,Dragash,0,0
+IST,Istog,6,Istog,0,0
+KAC,Kaçanik,7,Kaçanik,0,0
+KLI,Klinë,8,Klin|Klinë,0,0
+FKO,Fushë Kosovë,9,Fushe Kosovo|Fushë Kosovë,0,0
+KAM,Kamenicë,10,Kamenicë,0,0
+MIJ,Mitrovicë e Jugut,11,Mitrovicë,0,0
+LEP,Leposaviq,12,Leposaviq,0,1
+LIP,Lipjan,13,Lipjan,0,0
+NOB,Novobërdë,14,Novobërdë,0,0
+OBI,Obiliq,15,Obiliq,0,0
+RAH,Rahovec,16,Rahovec,0,0
+PEJ,Pejë,17,Pejë,0,0
+POD,Podujevë,18,Podujevë,0,0
+PRI,Prishtinë,19,Pristina|Prishtinë,0,0
+PRZ,Prizren,20,Prizren,0,0
+SKE,Skënderaj,21,Skenderaj,0,0
+SHT,Shtime,22,Shtime,0,0
+SHP,Shtërpcë,23,Shtërpcë,0,0
+SUH,Suharekë,24,Suharekë,0,0
+FER,Ferizaj,25,Ferizaj,0,0
+VIT,Viti,26,Viti,0,0
+VUS,Vushtrri,27,Vushtrri,0,0
+ZUB,Zubin Potok,28,Zubin Potok,0,1
+ZVE,Zveçan,29,Zveqan,0,1
+MAL,Malishevë,30,Malishevë,0,0
+JUN,Junik,31,Junik,0,0
+MAM,Mamushë,32,Mamushë,0,0
+HAN,Hani i Elezit,33,Hani i Elezit,0,0
+GRA,Graçanicë,34,Graçanicë,0,0
+RAN,Ranillug,35,Ranillug,0,0
+PAR,Partesh,36,Partesh,0,0
+KLL,Kllokot,37,Kllokot,0,0
+MIV,Mitrovicë e Veriut,38,Mitrovica Veriore,0,1
