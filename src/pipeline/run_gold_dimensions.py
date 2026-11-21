@@ -1,11 +1,11 @@
-"""boni load dimensionet Gold: gold.DimMunicipality, gold.DimSex, gold.DimAgeGroup."""
+"""boni load dimensionet Gold: DimMunicipality, DimSex, DimAgeGroup, DimPeriod."""
 import pandas as pd
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.database import audit
 from src.database.connection import get_engine
-from src.gold import demographics
+from src.gold import demographics, periods
 from src.gold.municipalities import check_ask_labels, load_reference
 from src.utils.logger import get_logger
 
@@ -85,6 +85,42 @@ WHEN NOT MATCHED THEN
 
 COUNT_SEX = text("SELECT COUNT(*) FROM gold.DimSex")
 COUNT_AGE_GROUP = text("SELECT COUNT(*) FROM gold.DimAgeGroup")
+COUNT_PERIOD = text("SELECT COUNT(*) FROM gold.DimPeriod")
+
+MERGE_PERIOD = text("""
+MERGE gold.DimPeriod AS target
+USING (SELECT CAST(:code AS NVARCHAR(10))        AS PeriodCode,
+              CAST(:period_type AS NVARCHAR(10)) AS PeriodType,
+              CAST(:name_sq AS NVARCHAR(30))     AS PeriodNameSq,
+              CAST(:year AS SMALLINT)            AS [Year],
+              CAST(:quarter AS TINYINT)          AS [Quarter],
+              CAST(:month AS TINYINT)            AS [Month],
+              CAST(:start_date AS DATE)          AS StartDate,
+              CAST(:end_date AS DATE)            AS EndDate,
+              CAST(:sort_order AS INT)           AS SortOrder) AS source
+ON target.PeriodCode = source.PeriodCode
+WHEN MATCHED THEN
+    UPDATE SET PeriodType = source.PeriodType,
+               PeriodNameSq = source.PeriodNameSq,
+               [Year] = source.[Year],
+               [Quarter] = source.[Quarter],
+               [Month] = source.[Month],
+               StartDate = source.StartDate,
+               EndDate = source.EndDate,
+               SortOrder = source.SortOrder,
+               UpdatedAtUtc = SYSUTCDATETIME()
+WHEN NOT MATCHED THEN
+    INSERT (PeriodCode, PeriodType, PeriodNameSq, [Year], [Quarter], [Month], StartDate, EndDate, SortOrder)
+    VALUES (source.PeriodCode, source.PeriodType, source.PeriodNameSq, source.[Year], source.[Quarter],
+            source.[Month], source.StartDate, source.EndDate, source.SortOrder);
+""")
+
+# vitet qe ekzistojne ne Silver: secili duhet me pas rresht ne DimPeriod
+SILVER_YEARS = text("""
+SELECT DISTINCT N'silver.AskPopulation' AS source, [year] FROM silver.AskPopulation
+UNION
+SELECT DISTINCT N'silver.WorldBankIndicator', [year] FROM silver.WorldBankIndicator
+""")
 
 # kodet/emrat e ASK per gjinine dhe grupmoshen, me emra kolonash te njejte per check_ask_labels
 SILVER_ASK_SEXES = text("""
@@ -175,11 +211,40 @@ def load_dim_age_group() -> int:
     return _merge(MERGE_AGE_GROUP, rows, COUNT_AGE_GROUP, "gold.DimAgeGroup")
 
 
+def load_dim_period() -> int:
+    period_rows = periods.build_periods()
+    logger.info("Periods generated: %s (%s-%s)", period_rows["period_type"].value_counts().to_dict(),
+                periods.FIRST_YEAR, periods.LAST_YEAR)
+
+    silver_years = pd.read_sql(SILVER_YEARS, get_engine())
+    problems = periods.check_years_covered(period_rows, silver_years)
+    if problems:
+        raise ValueError("Silver has years outside DimPeriod:\n" + "\n".join(problems))
+    logger.info("Check passed: gjitha %s vitet e Silver jan ne DimPeriod", silver_years["year"].nunique())
+
+    rows = [
+        {
+            "code": row.period_code,
+            "period_type": row.period_type,
+            "name_sq": row.name_sq,
+            "year": int(row.year),
+            "quarter": None if pd.isna(row.quarter) else int(row.quarter),
+            "month": None if pd.isna(row.month) else int(row.month),
+            "start_date": row.start_date,  # datetime.date -> DATE
+            "end_date": row.end_date,
+            "sort_order": int(row.sort_order),
+        }
+        for row in period_rows.itertuples()
+    ]
+    return _merge(MERGE_PERIOD, rows, COUNT_PERIOD, "gold.DimPeriod")
+
+
 # (emri ne audit, funksioni, tabela). Renditja s'ka rendesi: dimensionet nuk varen nga njera-tjetra.
 DIMENSIONS = [
     ("DimMunicipality", load_dim_municipality, "gold.DimMunicipality"),
     ("DimSex", load_dim_sex, "gold.DimSex"),
     ("DimAgeGroup", load_dim_age_group, "gold.DimAgeGroup"),
+    ("DimPeriod", load_dim_period, "gold.DimPeriod"),
 ]
 
 

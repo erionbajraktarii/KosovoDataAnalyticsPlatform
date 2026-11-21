@@ -107,3 +107,38 @@ BEGIN
     PRINT 'Index UX_DimAgeGroup_AskCode created.';
 END
 GO
+
+-- periudhat: nje rresht per vit, tremujor dhe muaj (gjenerohen ne src/gold/periods.py).
+-- PeriodType krahasohet nga kodi: Year / Quarter / Month - KURR mos i perkthe.
+IF OBJECT_ID(N'gold.DimPeriod', N'U') IS NULL
+BEGIN
+    CREATE TABLE gold.DimPeriod (
+        PeriodKey     INT IDENTITY(1, 1) NOT NULL,  -- surrogate key
+        PeriodCode    NVARCHAR(10)       NOT NULL,  -- kodi yn: 2024, 2024-Q1, 2024-M05
+        PeriodType    NVARCHAR(10)       NOT NULL,  -- Year / Quarter / Month
+        PeriodNameSq  NVARCHAR(30)       NOT NULL,  -- ne dashboard: 2024, 2024 T1, Maj 2024
+        [Year]        SMALLINT           NOT NULL,
+        [Quarter]     TINYINT            NULL,      -- 1-4 per tremujor dhe muaj, NULL per vit
+        [Month]       TINYINT            NULL,      -- 1-12 vetem per muaj
+        StartDate     DATE               NOT NULL,  -- dita e pare e periudhes
+        EndDate       DATE               NOT NULL,  -- dita e fundit e periudhes
+        SortOrder     INT                NOT NULL,  -- kronologjik dhe unik (Power BI "Sort by column")
+        UpdatedAtUtc  DATETIME2(0)       NOT NULL
+            CONSTRAINT DF_DimPeriod_UpdatedAtUtc DEFAULT SYSUTCDATETIME(),
+        CONSTRAINT PK_DimPeriod PRIMARY KEY (PeriodKey),
+        CONSTRAINT UQ_DimPeriod_Code UNIQUE (PeriodCode),
+        CONSTRAINT UQ_DimPeriod_SortOrder UNIQUE (SortOrder),
+        CONSTRAINT CK_DimPeriod_Type CHECK (PeriodType IN (N'Year', N'Quarter', N'Month')),
+        CONSTRAINT CK_DimPeriod_Dates CHECK (StartDate <= EndDate),
+        -- secili lloj i ka fushat e veta: viti pa tremujor/muaj, tremujori pa muaj, muaji me te dyja
+        CONSTRAINT CK_DimPeriod_Parts CHECK (
+               (PeriodType = N'Year'    AND [Quarter] IS NULL     AND [Month] IS NULL)
+            OR (PeriodType = N'Quarter' AND [Quarter] BETWEEN 1 AND 4 AND [Month] IS NULL)
+            OR (PeriodType = N'Month'   AND [Quarter] BETWEEN 1 AND 4 AND [Month] BETWEEN 1 AND 12)
+        )
+    );
+    PRINT 'Table gold.DimPeriod created.';
+END
+ELSE
+    PRINT 'Table gold.DimPeriod already exists.';
+GO
