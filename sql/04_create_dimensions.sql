@@ -142,3 +142,37 @@ END
 ELSE
     PRINT 'Table gold.DimPeriod already exists.';
 GO
+
+-- burimet: nje rresht per qdo dataset te regjistrit (docs/regjistri_i_burimeve.csv).
+-- Vetem pershkrim (titull, botues, URL, metodologji). Lloji i vezhgimit (regjistrim / anketë /
+-- vleresim) shkon te faktet (ObservationType, IsEstimate), sepse POP-04 i perzien brenda nje tabele.
+IF OBJECT_ID(N'gold.DimSource', N'U') IS NULL
+BEGIN
+    CREATE TABLE gold.DimSource (
+        SourceKey             INT IDENTITY(1, 1) NOT NULL,  -- surrogate key
+        SourceCode            NVARCHAR(10)       NOT NULL,  -- id e regjistrit: POP-01, ECO-08
+        DomainSq              NVARCHAR(50)       NOT NULL,  -- fusha: Popullsia, Punësimi, Ekonomia
+        TitleSq               NVARCHAR(300)      NOT NULL,
+        TitleEn               NVARCHAR(300)      NOT NULL,  -- titulli zyrtar anglisht (per citim)
+        PublisherSq           NVARCHAR(150)      NOT NULL,
+        UrlSq                 NVARCHAR(500)      NULL,      -- NULL kur burimi s'ka version shqip
+        UrlEn                 NVARCHAR(500)      NULL,
+        FrequencySq           NVARCHAR(100)      NOT NULL,
+        DataTypeSq            NVARCHAR(200)      NOT NULL,  -- tekst i lire per lexuesin, jo kod
+        UnitSq                NVARCHAR(100)      NOT NULL,
+        MethodologySq         NVARCHAR(1000)     NOT NULL,  -- metodologjia dhe kufizimet
+        ReuseTermsSq          NVARCHAR(500)      NOT NULL,  -- kushtet e riperdorimit (atribuimi)
+        VerificationStatusSq  NVARCHAR(100)      NOT NULL,
+        UpdatedAtUtc          DATETIME2(0)       NOT NULL
+            CONSTRAINT DF_DimSource_UpdatedAtUtc DEFAULT SYSUTCDATETIME(),
+        CONSTRAINT PK_DimSource PRIMARY KEY (SourceKey),
+        CONSTRAINT UQ_DimSource_Code UNIQUE (SourceCode),
+        CONSTRAINT CK_DimSource_Urls CHECK (
+            (UrlSq IS NULL OR UrlSq LIKE N'https://%') AND (UrlEn IS NULL OR UrlEn LIKE N'https://%')
+        )
+    );
+    PRINT 'Table gold.DimSource created.';
+END
+ELSE
+    PRINT 'Table gold.DimSource already exists.';
+GO

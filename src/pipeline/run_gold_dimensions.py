@@ -1,11 +1,11 @@
-"""boni load dimensionet Gold: DimMunicipality, DimSex, DimAgeGroup, DimPeriod."""
+"""boni load dimensionet Gold: DimMunicipality, DimSex, DimAgeGroup, DimPeriod, DimSource."""
 import pandas as pd
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.database import audit
 from src.database.connection import get_engine
-from src.gold import demographics, periods
+from src.gold import demographics, periods, source_register
 from src.gold.municipalities import check_ask_labels, load_reference
 from src.utils.logger import get_logger
 
@@ -113,6 +113,53 @@ WHEN NOT MATCHED THEN
     INSERT (PeriodCode, PeriodType, PeriodNameSq, [Year], [Quarter], [Month], StartDate, EndDate, SortOrder)
     VALUES (source.PeriodCode, source.PeriodType, source.PeriodNameSq, source.[Year], source.[Quarter],
             source.[Month], source.StartDate, source.EndDate, source.SortOrder);
+""")
+
+COUNT_SOURCE = text("SELECT COUNT(*) FROM gold.DimSource")
+
+MERGE_SOURCE = text("""
+MERGE gold.DimSource AS target
+USING (SELECT CAST(:code AS NVARCHAR(10))                    AS SourceCode,
+              CAST(:domain_sq AS NVARCHAR(50))               AS DomainSq,
+              CAST(:title_sq AS NVARCHAR(300))               AS TitleSq,
+              CAST(:title_en AS NVARCHAR(300))               AS TitleEn,
+              CAST(:publisher_sq AS NVARCHAR(150))           AS PublisherSq,
+              CAST(:url_sq AS NVARCHAR(500))                 AS UrlSq,
+              CAST(:url_en AS NVARCHAR(500))                 AS UrlEn,
+              CAST(:frequency_sq AS NVARCHAR(100))           AS FrequencySq,
+              CAST(:data_type_sq AS NVARCHAR(200))           AS DataTypeSq,
+              CAST(:unit_sq AS NVARCHAR(100))                AS UnitSq,
+              CAST(:methodology_sq AS NVARCHAR(1000))        AS MethodologySq,
+              CAST(:reuse_terms_sq AS NVARCHAR(500))         AS ReuseTermsSq,
+              CAST(:verification_status_sq AS NVARCHAR(100)) AS VerificationStatusSq) AS source
+ON target.SourceCode = source.SourceCode
+WHEN MATCHED THEN
+    UPDATE SET DomainSq = source.DomainSq,
+               TitleSq = source.TitleSq,
+               TitleEn = source.TitleEn,
+               PublisherSq = source.PublisherSq,
+               UrlSq = source.UrlSq,
+               UrlEn = source.UrlEn,
+               FrequencySq = source.FrequencySq,
+               DataTypeSq = source.DataTypeSq,
+               UnitSq = source.UnitSq,
+               MethodologySq = source.MethodologySq,
+               ReuseTermsSq = source.ReuseTermsSq,
+               VerificationStatusSq = source.VerificationStatusSq,
+               UpdatedAtUtc = SYSUTCDATETIME()
+WHEN NOT MATCHED THEN
+    INSERT (SourceCode, DomainSq, TitleSq, TitleEn, PublisherSq, UrlSq, UrlEn, FrequencySq,
+            DataTypeSq, UnitSq, MethodologySq, ReuseTermsSq, VerificationStatusSq)
+    VALUES (source.SourceCode, source.DomainSq, source.TitleSq, source.TitleEn, source.PublisherSq,
+            source.UrlSq, source.UrlEn, source.FrequencySq, source.DataTypeSq, source.UnitSq,
+            source.MethodologySq, source.ReuseTermsSq, source.VerificationStatusSq);
+""")
+
+# register_id qe ekzistojne ne Silver: secili duhet me qene ne regjister
+SILVER_SOURCE_CODES = text("""
+SELECT DISTINCT N'silver.AskPopulation' AS source, register_id FROM silver.AskPopulation
+UNION
+SELECT DISTINCT N'silver.WorldBankIndicator', register_id FROM silver.WorldBankIndicator
 """)
 
 # vitet qe ekzistojne ne Silver: secili duhet me pas rresht ne DimPeriod
@@ -239,12 +286,44 @@ def load_dim_period() -> int:
     return _merge(MERGE_PERIOD, rows, COUNT_PERIOD, "gold.DimPeriod")
 
 
+def load_dim_source() -> int:
+    register = source_register.load_register()
+    logger.info("Source register: %s datasets (%s pa URL shqip)", len(register), int(register["url_sq"].isna().sum()))
+
+    silver_codes = pd.read_sql(SILVER_SOURCE_CODES, get_engine())
+    problems = source_register.check_silver_sources(register, silver_codes)
+    if problems:
+        raise ValueError("Silver has sources missing from the register:\n" + "\n".join(problems))
+    logger.info("Check passed: gjitha %s burimet e Silver jan ne regjister", silver_codes["register_id"].nunique())
+
+    rows = [
+        {
+            "code": row.source_code,
+            "domain_sq": row.domain_sq,
+            "title_sq": row.title_sq,
+            "title_en": row.title_en,
+            "publisher_sq": row.publisher_sq,
+            "url_sq": None if pd.isna(row.url_sq) else row.url_sq,  # pa link -> NULL
+            "url_en": None if pd.isna(row.url_en) else row.url_en,
+            "frequency_sq": row.frequency_sq,
+            "data_type_sq": row.data_type_sq,
+            "unit_sq": row.unit_sq,
+            "methodology_sq": row.methodology_sq,
+            "reuse_terms_sq": row.reuse_terms_sq,
+            "verification_status_sq": row.verification_status_sq,
+        }
+        for row in register.itertuples()
+    ]
+    return _merge(MERGE_SOURCE, rows, COUNT_SOURCE, "gold.DimSource")
+
+
 # (emri ne audit, funksioni, tabela). Renditja s'ka rendesi: dimensionet nuk varen nga njera-tjetra.
 DIMENSIONS = [
     ("DimMunicipality", load_dim_municipality, "gold.DimMunicipality"),
     ("DimSex", load_dim_sex, "gold.DimSex"),
     ("DimAgeGroup", load_dim_age_group, "gold.DimAgeGroup"),
     ("DimPeriod", load_dim_period, "gold.DimPeriod"),
+    ("DimSource", load_dim_source, "gold.DimSource"),
 ]
 
 
