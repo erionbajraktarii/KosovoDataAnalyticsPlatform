@@ -176,3 +176,44 @@ END
 ELSE
     PRINT 'Table gold.DimSource already exists.';
 GO
+
+-- treguesit: nje rresht per qdo gje qe matim (config/indicators.csv).
+-- UnitCode krahasohet nga kodi (Persons / USD / Percent) - KURR mos e perkthe; UnitSq shfaqet.
+-- Lista e njesive te lejuara kontrollohet ne Python (src/gold/indicators.py), jo me CHECK ketu:
+-- kur shtojme EUR ose Index ne Phase 5 mjafton me ndryshu nje liste, pa ALTER TABLE.
+IF OBJECT_ID(N'gold.DimIndicator', N'U') IS NULL
+BEGIN
+    CREATE TABLE gold.DimIndicator (
+        IndicatorKey         INT IDENTITY(1, 1) NOT NULL,  -- surrogate key
+        IndicatorCode        NVARCHAR(30)       NOT NULL,  -- kodi yn stabil: POP_COUNT, GDP_USD
+        IndicatorNameSq      NVARCHAR(150)      NOT NULL,  -- emri ne dashboard
+        DomainSq             NVARCHAR(50)       NOT NULL,  -- Popullsia, Ekonomia (si DimSource)
+        UnitCode             NVARCHAR(20)       NOT NULL,  -- Persons / USD / Percent
+        UnitSq               NVARCHAR(50)       NOT NULL,  -- Numri i personave, USD aktuale, Përqindje
+        SourceIndicatorCode  NVARCHAR(30)       NULL,      -- kodi i burimit, p.sh. NY.GDP.MKTP.CD
+        IsAdditive           BIT                NOT NULL,  -- 1 = vlerat mund te mblidhen (persona); 0 = KURR SUM (%, per banor)
+        Decimals             TINYINT            NOT NULL,  -- sa shifra pas presjes ne dashboard
+        SortOrder            TINYINT            NOT NULL,
+        UpdatedAtUtc         DATETIME2(0)       NOT NULL
+            CONSTRAINT DF_DimIndicator_UpdatedAtUtc DEFAULT SYSUTCDATETIME(),
+        CONSTRAINT PK_DimIndicator PRIMARY KEY (IndicatorKey),
+        CONSTRAINT UQ_DimIndicator_Code UNIQUE (IndicatorCode)
+    );
+    PRINT 'Table gold.DimIndicator created.';
+END
+ELSE
+    PRINT 'Table gold.DimIndicator already exists.';
+GO
+
+-- nje kod i jashtem (p.sh. i World Bank) i perket vetem nje treguesi
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE name = N'UX_DimIndicator_SourceIndicatorCode' AND object_id = OBJECT_ID(N'gold.DimIndicator')
+)
+BEGIN
+    CREATE UNIQUE INDEX UX_DimIndicator_SourceIndicatorCode
+        ON gold.DimIndicator (SourceIndicatorCode)
+        WHERE SourceIndicatorCode IS NOT NULL;
+    PRINT 'Index UX_DimIndicator_SourceIndicatorCode created.';
+END
+GO

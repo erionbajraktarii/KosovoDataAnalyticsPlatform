@@ -1,0 +1,5 @@
+indicator_code,name_sq,domain_sq,unit_code,unit_sq,source_indicator_code,is_additive,decimals,sort_order
+POP_COUNT,Popullsia,Popullsia,Persons,Numri i personave,,1,0,1
+GDP_USD,Bruto Produkti Vendor (USD aktuale),Ekonomia,USD,USD aktuale,NY.GDP.MKTP.CD,0,0,2
+GDP_PER_CAPITA_USD,BPV për banor (USD aktuale),Ekonomia,USD,USD aktuale,NY.GDP.PCAP.CD,0,0,3
+GDP_GROWTH_PCT,Rritja e BPV-së (% vjetore),Ekonomia,Percent,Përqindje,NY.GDP.MKTP.KD.ZG,0,1,4

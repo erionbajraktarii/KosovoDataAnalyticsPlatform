@@ -1,11 +1,11 @@
-"""boni load dimensionet Gold: DimMunicipality, DimSex, DimAgeGroup, DimPeriod, DimSource."""
+"""boni load dimensionet Gold: DimMunicipality, DimSex, DimAgeGroup, DimPeriod, DimSource, DimIndicator."""
 import pandas as pd
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.database import audit
 from src.database.connection import get_engine
-from src.gold import demographics, periods, source_register
+from src.gold import demographics, indicators, periods, source_register
 from src.gold.municipalities import check_ask_labels, load_reference
 from src.utils.logger import get_logger
 
@@ -153,6 +153,41 @@ WHEN NOT MATCHED THEN
     VALUES (source.SourceCode, source.DomainSq, source.TitleSq, source.TitleEn, source.PublisherSq,
             source.UrlSq, source.UrlEn, source.FrequencySq, source.DataTypeSq, source.UnitSq,
             source.MethodologySq, source.ReuseTermsSq, source.VerificationStatusSq);
+""")
+
+COUNT_INDICATOR = text("SELECT COUNT(*) FROM gold.DimIndicator")
+
+MERGE_INDICATOR = text("""
+MERGE gold.DimIndicator AS target
+USING (SELECT CAST(:code AS NVARCHAR(30))                  AS IndicatorCode,
+              CAST(:name_sq AS NVARCHAR(150))              AS IndicatorNameSq,
+              CAST(:domain_sq AS NVARCHAR(50))             AS DomainSq,
+              CAST(:unit_code AS NVARCHAR(20))             AS UnitCode,
+              CAST(:unit_sq AS NVARCHAR(50))               AS UnitSq,
+              CAST(:source_indicator_code AS NVARCHAR(30)) AS SourceIndicatorCode,
+              CAST(:is_additive AS BIT)                    AS IsAdditive,
+              CAST(:decimals AS TINYINT)                   AS Decimals,
+              CAST(:sort_order AS TINYINT)                 AS SortOrder) AS source
+ON target.IndicatorCode = source.IndicatorCode
+WHEN MATCHED THEN
+    UPDATE SET IndicatorNameSq = source.IndicatorNameSq,
+               DomainSq = source.DomainSq,
+               UnitCode = source.UnitCode,
+               UnitSq = source.UnitSq,
+               SourceIndicatorCode = source.SourceIndicatorCode,
+               IsAdditive = source.IsAdditive,
+               Decimals = source.Decimals,
+               SortOrder = source.SortOrder,
+               UpdatedAtUtc = SYSUTCDATETIME()
+WHEN NOT MATCHED THEN
+    INSERT (IndicatorCode, IndicatorNameSq, DomainSq, UnitCode, UnitSq, SourceIndicatorCode,
+            IsAdditive, Decimals, SortOrder)
+    VALUES (source.IndicatorCode, source.IndicatorNameSq, source.DomainSq, source.UnitCode, source.UnitSq,
+            source.SourceIndicatorCode, source.IsAdditive, source.Decimals, source.SortOrder);
+""")
+
+SILVER_WORLD_BANK_INDICATORS = text("""
+SELECT DISTINCT indicator_code FROM silver.WorldBankIndicator
 """)
 
 # register_id qe ekzistojne ne Silver: secili duhet me qene ne regjister
@@ -317,6 +352,34 @@ def load_dim_source() -> int:
     return _merge(MERGE_SOURCE, rows, COUNT_SOURCE, "gold.DimSource")
 
 
+def load_dim_indicator() -> int:
+    reference = indicators.load_indicator_reference()
+    logger.info("Indicator list: %s indicators, njesite %s", len(reference), sorted(set(reference["unit_code"])))
+
+    silver_codes = pd.read_sql(SILVER_WORLD_BANK_INDICATORS, get_engine())
+    problems = indicators.check_silver_indicators(reference, silver_codes)
+    if problems:
+        raise ValueError("Silver has indicators missing from the list:\n" + "\n".join(problems))
+    logger.info("Check passed: gjitha %s treguesit e World Bank ne Silver jan ne liste", len(silver_codes))
+
+    rows = [
+        {
+            "code": row.indicator_code,
+            "name_sq": row.name_sq,
+            "domain_sq": row.domain_sq,
+            "unit_code": row.unit_code,
+            "unit_sq": row.unit_sq,
+            # pandas e kthen None ne NaN; pyodbc do merrte float -> e kthejme ne None (NULL) per POP_COUNT
+            "source_indicator_code": None if pd.isna(row.source_indicator_code) else row.source_indicator_code,
+            "is_additive": int(row.is_additive),
+            "decimals": int(row.decimals),
+            "sort_order": int(row.sort_order),
+        }
+        for row in reference.itertuples()
+    ]
+    return _merge(MERGE_INDICATOR, rows, COUNT_INDICATOR, "gold.DimIndicator")
+
+
 # (emri ne audit, funksioni, tabela). Renditja s'ka rendesi: dimensionet nuk varen nga njera-tjetra.
 DIMENSIONS = [
     ("DimMunicipality", load_dim_municipality, "gold.DimMunicipality"),
@@ -324,6 +387,7 @@ DIMENSIONS = [
     ("DimAgeGroup", load_dim_age_group, "gold.DimAgeGroup"),
     ("DimPeriod", load_dim_period, "gold.DimPeriod"),
     ("DimSource", load_dim_source, "gold.DimSource"),
+    ("DimIndicator", load_dim_indicator, "gold.DimIndicator"),
 ]
 
 

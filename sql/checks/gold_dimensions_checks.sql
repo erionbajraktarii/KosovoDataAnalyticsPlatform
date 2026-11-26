@@ -17,6 +17,7 @@ FROM (
     UNION ALL SELECT N'DimAgeGroup',         19,  COUNT(*), MAX(AgeGroupKey) FROM gold.DimAgeGroup
     UNION ALL SELECT N'DimPeriod',           527, COUNT(*), MAX(PeriodKey)   FROM gold.DimPeriod
     UNION ALL SELECT N'DimSource',           34,  COUNT(*), MAX(SourceKey)   FROM gold.DimSource
+    UNION ALL SELECT N'DimIndicator',        4,   COUNT(*), MAX(IndicatorKey) FROM gold.DimIndicator
 ) AS counts;
 -- Shenim: ExpectedRows ndryshon kur e zgjerojme nje liste (p.sh. LAST_YEAR ne periods.py,
 -- rreshta te ri ne regjister). Atehere ndrysho numrin ketu, ne te njejtin commit.
@@ -43,13 +44,20 @@ FROM (
     -- burimet e Banka Boterore s'kane URL shqip
     UNION ALL SELECT N'Source: rows without UrlSq', 8,
                      SUM(CASE WHEN UrlSq IS NULL THEN 1 ELSE 0 END) FROM gold.DimSource
+    -- perqindjet nuk mblidhen kurre: asnje tregues Percent me IsAdditive = 1
+    UNION ALL SELECT N'Indicator: additive percentages', 0,
+                     SUM(CASE WHEN UnitCode = N'Percent' AND IsAdditive = 1 THEN 1 ELSE 0 END) FROM gold.DimIndicator
+    -- vetem POP_COUNT s'ka kod te jashtem
+    UNION ALL SELECT N'Indicator: rows without SourceIndicatorCode', 1,
+                     SUM(CASE WHEN SourceIndicatorCode IS NULL THEN 1 ELSE 0 END) FROM gold.DimIndicator
 ) AS checks;
 GO
 
 -- 3. A jane shkronjat shqipe ruajt mire (NVARCHAR)? Duhet me u pa "ë" dhe "ç", jo "?".
 SELECT N'DimMunicipality' AS Dim, MunicipalityNameSq AS Text FROM gold.DimMunicipality WHERE MunicipalityCode = N'DEC'
 UNION ALL SELECT N'DimPeriod', PeriodNameSq FROM gold.DimPeriod WHERE PeriodCode = N'2024-M11'
-UNION ALL SELECT N'DimSource', TitleSq FROM gold.DimSource WHERE SourceCode = N'POP-01';
+UNION ALL SELECT N'DimSource', TitleSq FROM gold.DimSource WHERE SourceCode = N'POP-01'
+UNION ALL SELECT N'DimIndicator', IndicatorNameSq FROM gold.DimIndicator WHERE IndicatorCode = N'GDP_GROWTH_PCT';
 GO
 
 -- 4. Run-et e fundit ne audit per dimensionet: te gjitha duhet me qene 'Succeeded'.
