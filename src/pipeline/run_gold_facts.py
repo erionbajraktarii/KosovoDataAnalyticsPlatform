@@ -1,4 +1,4 @@
-"""boni load tabelat e fakteve Gold, tash per tash: gold.FactPopulation (nga silver.AskPopulation)."""
+"""boni load tabelat e fakteve Gold: FactPopulation (silver.AskPopulation), FactEconomy (silver.WorldBankIndicator)."""
 from collections import Counter
 
 import pandas as pd
@@ -88,6 +88,70 @@ GROUP BY s.SourceCode, p.[Year]
 ORDER BY s.SourceCode, p.[Year]
 """)
 
+# --- FactEconomy ------------------------------------------------------------------------------
+
+# burimet qe FactEconomy i njeh; te njejta me CASE-in e ObservationType ne ECONOMY_SOURCE_ROWS.
+ECONOMY_SOURCES = {"ECO-08", "ECO-09", "ECO-10"}
+
+# treguesi gjendet me kodin e World Bank (DimIndicator.SourceIndicatorCode), jo me emer.
+ECONOMY_SOURCE_ROWS = """
+SELECT s.SourceKey, p.PeriodKey, i.IndicatorKey,
+       w.value AS Value,
+       CASE WHEN w.register_id IN (N'ECO-08', N'ECO-09', N'ECO-10') THEN N'Compiled' END AS ObservationType,
+       w.source_file AS SourceFile,
+       w.downloaded_at_utc AS DownloadedAtUtc
+FROM silver.WorldBankIndicator AS w
+JOIN gold.DimSource    AS s ON s.SourceCode = w.register_id
+JOIN gold.DimPeriod    AS p ON p.PeriodType = N'Year' AND p.[Year] = w.[year]
+JOIN gold.DimIndicator AS i ON i.SourceIndicatorCode = w.indicator_code
+"""
+
+COUNT_ECONOMY_JOINED = text(f"SELECT COUNT(*) FROM ({ECONOMY_SOURCE_ROWS}) AS joined")  # konstante jone, pa input
+COUNT_WORLD_BANK = text("SELECT COUNT(*) FROM silver.WorldBankIndicator")
+WORLD_BANK_REGISTER_IDS = text("SELECT DISTINCT register_id FROM silver.WorldBankIndicator")
+
+# njesia ne Silver duhet me qene e njejta si ne DimIndicator: perndryshe nje "USD" mund te behej "%"
+WORLD_BANK_UNIT_MISMATCHES = text("""
+SELECT DISTINCT w.indicator_code, w.unit_sq AS silver_unit, i.UnitSq AS gold_unit
+FROM silver.WorldBankIndicator AS w
+JOIN gold.DimIndicator AS i ON i.SourceIndicatorCode = w.indicator_code
+WHERE w.unit_sq <> i.UnitSq
+""")
+
+MERGE_ECONOMY = text(f"""
+MERGE gold.FactEconomy AS target
+USING ({ECONOMY_SOURCE_ROWS}) AS source
+ON  target.SourceKey = source.SourceKey
+AND target.PeriodKey = source.PeriodKey
+AND target.IndicatorKey = source.IndicatorKey
+WHEN MATCHED AND EXISTS (
+        SELECT source.Value, source.ObservationType, source.SourceFile, source.DownloadedAtUtc
+        EXCEPT
+        SELECT target.Value, target.ObservationType, target.SourceFile, target.DownloadedAtUtc)
+    THEN UPDATE SET Value = source.Value,
+                    ObservationType = source.ObservationType,
+                    SourceFile = source.SourceFile,
+                    DownloadedAtUtc = source.DownloadedAtUtc,
+                    UpdatedAtUtc = SYSUTCDATETIME()
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT (SourceKey, PeriodKey, IndicatorKey, Value, ObservationType, SourceFile, DownloadedAtUtc)
+    VALUES (source.SourceKey, source.PeriodKey, source.IndicatorKey, source.Value, source.ObservationType,
+            source.SourceFile, source.DownloadedAtUtc)
+OUTPUT $action;
+""")
+
+ECONOMY_SUMMARY = text("""
+SELECT i.IndicatorCode, i.UnitCode, COUNT(*) AS Rows,
+       SUM(CASE WHEN f.Value IS NULL THEN 1 ELSE 0 END) AS NullRows,
+       MIN(CASE WHEN f.Value IS NOT NULL THEN p.[Year] END) AS FirstYearWithValue,
+       MAX(p.[Year]) AS LastYear
+FROM gold.FactEconomy AS f
+JOIN gold.DimIndicator AS i ON i.IndicatorKey = f.IndicatorKey
+JOIN gold.DimPeriod    AS p ON p.PeriodKey = f.PeriodKey
+GROUP BY i.IndicatorCode, i.UnitCode, i.SortOrder
+ORDER BY i.SortOrder
+""")
+
 # kodet/emrat e ASK ne Silver (te njejtat pyetje si te run_gold_dimensions)
 SILVER_MUNICIPALITIES = text("SELECT DISTINCT register_id, municipality_code_ask, municipality_name_ask FROM silver.AskPopulation")
 SILVER_SEXES = text("SELECT DISTINCT register_id, sex_code AS ask_code, sex_sq AS ask_name FROM silver.AskPopulation")
@@ -142,15 +206,66 @@ def load_fact_population() -> int:
     return int(summary["Rows"].sum())
 
 
+def check_economy_inputs() -> int:
+    """Para se me shkru: burime te njohura, njesi te njejta, dhe qelsa per qdo rresht Silver."""
+    engine = get_engine()
+    problems = []
+
+    unknown = sorted(set(pd.read_sql(WORLD_BANK_REGISTER_IDS, engine)["register_id"]) - ECONOMY_SOURCES)
+    if unknown:
+        problems.append(f"silver.WorldBankIndicator has sources FactEconomy doesn't know: {unknown}")
+
+    mismatches = pd.read_sql(WORLD_BANK_UNIT_MISMATCHES, engine)
+    for row in mismatches.itertuples():
+        problems.append(f"{row.indicator_code}: unit is '{row.silver_unit}' in Silver but '{row.gold_unit}' in DimIndicator")
+
+    with engine.connect() as conn:
+        silver_rows = conn.execute(COUNT_WORLD_BANK).scalar_one()
+        joined_rows = conn.execute(COUNT_ECONOMY_JOINED).scalar_one()
+    if joined_rows != silver_rows:
+        problems.append(
+            f"only {joined_rows} of {silver_rows} Silver rows found keys in every dimension - "
+            "run run_gold_dimensions first, or indicators.csv is missing a World Bank code"
+        )
+
+    if problems:
+        raise ValueError("FactEconomy inputs are not valid:\n" + "\n".join(problems))
+    logger.info("Check passed: gjitha %s rreshtat e World Bank kan qelsa dhe njesi te njejta", silver_rows)
+    return silver_rows
+
+
+def load_fact_economy() -> int:
+    silver_rows = check_economy_inputs()
+
+    with get_engine().begin() as conn:
+        actions = Counter(row[0] for row in conn.execute(MERGE_ECONOMY))
+        summary = pd.read_sql(ECONOMY_SUMMARY, conn)
+
+    unchanged = silver_rows - sum(actions.values())
+    logger.info("FactEconomy: %s inserted, %s updated, %s unchanged",
+                actions.get("INSERT", 0), actions.get("UPDATE", 0), unchanged)
+    logger.info("gold.FactEconomy per tregues:\n%s", summary.to_string(index=False))
+    return int(summary["Rows"].sum())
+
+
+# (emri ne audit, funksioni, tabela). Faktet nuk varen nga njera-tjetra, vetem nga dimensionet.
+FACTS = [
+    ("FactPopulation", load_fact_population, "gold.FactPopulation"),
+    ("FactEconomy", load_fact_economy, "gold.FactEconomy"),
+]
+
+
 def run() -> None:
-    run_id = audit.start_run(PIPELINE_NAME, "FactPopulation")
-    try:
-        total = load_fact_population()
-        audit.finish_run(run_id, "Succeeded", rows_read=total, output_file="gold.FactPopulation")
-    except (FileNotFoundError, KeyError, ValueError, SQLAlchemyError) as error:
-        logger.error("Gold facts failed - %s", error)
-        audit.finish_run(run_id, "Failed", error_message=str(error))
-        raise
+    """nje rresht ne audit per qdo tabel faktesh; nese njera deshton, ndalojme (raise)."""
+    for source_id, loader, table in FACTS:
+        run_id = audit.start_run(PIPELINE_NAME, source_id)
+        try:
+            total = loader()
+            audit.finish_run(run_id, "Succeeded", rows_read=total, output_file=table)
+        except (FileNotFoundError, KeyError, ValueError, SQLAlchemyError) as error:
+            logger.error("Gold fact %s failed - %s", source_id, error)
+            audit.finish_run(run_id, "Failed", error_message=str(error))
+            raise
 
 
 if __name__ == "__main__":

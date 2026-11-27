@@ -1,6 +1,7 @@
 -- gold_facts_checks.sql
 -- Kontrollet e tabelave te fakteve Gold. Vetem SELECT: nuk ndryshon asgje, mund te bohet run sa her te dush.
 -- Bone run pas `python -m src.pipeline.run_gold_facts` (mire eshte dy her rresht, per idempotency).
+-- Kontrollet 4-5 (FactEconomy) japin CHECK derisa te krijohet dhe ngarkohet gold.FactEconomy.
 -- Qdo rresht qe s'ka Result = 'OK' duhet me u shiku.
 
 USE KosovoAnalytics;
@@ -62,8 +63,41 @@ JOIN gold.DimMunicipality AS m ON m.MunicipalityKey = p1.MunicipalityKey
 WHERE m.IsNorthern = 0 AND m.IsKosovoTotal = 0;
 GO
 
--- 4. Run-et e fundit ne audit per faktet: te gjitha duhet me qene 'Succeeded'.
-SELECT TOP (5) RunId, SourceId, Status, RowsRead, StartedAtUtc, ErrorMessage
+-- 4. FactEconomy per tregues: 26 vite (2000-2025), vitet pa vlere jane NULL (World Bank s'ka te dhena
+--    per Kosoven para 2008; rritja fillon nje vit me vone sepse viti i pare s'ka me qka me u krahasu).
+SELECT e.IndicatorCode, e.ExpectedRows, COUNT(f.IndicatorKey) AS Rows,
+       e.ExpectedNull, SUM(CASE WHEN f.IndicatorKey IS NOT NULL AND f.Value IS NULL THEN 1 ELSE 0 END) AS NullRows,
+       e.ExpectedFirstYear, MIN(CASE WHEN f.Value IS NOT NULL THEN p.[Year] END) AS FirstYearWithValue,
+       CASE WHEN COUNT(f.IndicatorKey) = e.ExpectedRows
+             AND SUM(CASE WHEN f.IndicatorKey IS NOT NULL AND f.Value IS NULL THEN 1 ELSE 0 END) = e.ExpectedNull
+             AND MIN(CASE WHEN f.Value IS NOT NULL THEN p.[Year] END) = e.ExpectedFirstYear
+            THEN N'OK' ELSE N'CHECK' END AS Result
+FROM (VALUES (N'GDP_USD', 26, 8, 2008),
+             (N'GDP_PER_CAPITA_USD', 26, 8, 2008),
+             (N'GDP_GROWTH_PCT', 26, 9, 2009)) AS e (IndicatorCode, ExpectedRows, ExpectedNull, ExpectedFirstYear)
+JOIN gold.DimIndicator AS i ON i.IndicatorCode = e.IndicatorCode
+LEFT JOIN gold.FactEconomy AS f ON f.IndicatorKey = i.IndicatorKey
+LEFT JOIN gold.DimPeriod AS p ON p.PeriodKey = f.PeriodKey
+GROUP BY e.IndicatorCode, e.ExpectedRows, e.ExpectedNull, e.ExpectedFirstYear
+ORDER BY e.IndicatorCode;
+GO
+
+-- 5. Gold = Silver sakt (pa rrumbullaksim): rreshtat e Silver qe s'gjejne vlere identike ne FactEconomy.
+SELECT N'FactEconomy equals Silver' AS CheckName, 0 AS Expected, COUNT(*) AS Different,
+       CASE WHEN COUNT(*) = 0 THEN N'OK' ELSE N'CHECK' END AS Result
+FROM (
+    SELECT w.register_id, w.indicator_code, w.[year], w.value FROM silver.WorldBankIndicator AS w
+    EXCEPT
+    SELECT s.SourceCode, i.SourceIndicatorCode, p.[Year], f.Value
+    FROM gold.FactEconomy AS f
+    JOIN gold.DimSource    AS s ON s.SourceKey = f.SourceKey
+    JOIN gold.DimIndicator AS i ON i.IndicatorKey = f.IndicatorKey
+    JOIN gold.DimPeriod    AS p ON p.PeriodKey = f.PeriodKey
+) AS missing_or_different;
+GO
+
+-- 6. Run-et e fundit ne audit per faktet: te gjitha duhet me qene 'Succeeded'.
+SELECT TOP (10) RunId, SourceId, Status, RowsRead, StartedAtUtc, ErrorMessage
 FROM audit.PipelineRun
 WHERE PipelineName = N'gold_facts'
 ORDER BY RunId DESC;

@@ -42,3 +42,31 @@ END
 ELSE
     PRINT 'Table gold.FactPopulation already exists.';
 GO
+
+-- ekonomia: nje rresht per burim x vit x tregues (treguesit kombetare, pa komune).
+-- Ngarkohet nga silver.WorldBankIndicator (ECO-08/09/10) me src/pipeline/run_gold_facts.py.
+-- Njesia vjen nga DimIndicator (USD / Percent): KURR mos i mbledh vlerat e treguesve te ndryshem.
+IF OBJECT_ID(N'gold.FactEconomy', N'U') IS NULL
+BEGIN
+    CREATE TABLE gold.FactEconomy (
+        SourceKey        INT           NOT NULL,  -- ECO-08 / ECO-09 / ECO-10
+        PeriodKey        INT           NOT NULL,  -- viti (PeriodType = Year)
+        IndicatorKey     INT           NOT NULL,  -- GDP_USD, GDP_PER_CAPITA_USD, GDP_GROWTH_PCT
+        Value            FLOAT         NULL,      -- vlera e burimit pa rrumbullaksim; NULL = burimi s'ka vlere, KURR 0
+        ObservationType  NVARCHAR(30)  NOT NULL,  -- Compiled (llogarite kombetare) - KURR mos e perkthe
+        SourceFile       NVARCHAR(400) NOT NULL,
+        DownloadedAtUtc  DATETIME2(0)  NOT NULL,
+        LoadedAtUtc      DATETIME2(0)  NOT NULL
+            CONSTRAINT DF_FactEconomy_LoadedAtUtc DEFAULT SYSUTCDATETIME(),
+        UpdatedAtUtc     DATETIME2(0)  NULL,
+        CONSTRAINT PK_FactEconomy PRIMARY KEY (SourceKey, PeriodKey, IndicatorKey),
+        CONSTRAINT FK_FactEconomy_Source    FOREIGN KEY (SourceKey)    REFERENCES gold.DimSource (SourceKey),
+        CONSTRAINT FK_FactEconomy_Period    FOREIGN KEY (PeriodKey)    REFERENCES gold.DimPeriod (PeriodKey),
+        CONSTRAINT FK_FactEconomy_Indicator FOREIGN KEY (IndicatorKey) REFERENCES gold.DimIndicator (IndicatorKey),
+        CONSTRAINT CK_FactEconomy_ObservationType CHECK (ObservationType IN (N'Compiled'))
+    );
+    PRINT 'Table gold.FactEconomy created.';
+END
+ELSE
+    PRINT 'Table gold.FactEconomy already exists.';
+GO
