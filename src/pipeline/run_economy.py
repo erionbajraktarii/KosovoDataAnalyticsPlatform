@@ -21,7 +21,7 @@ def run() -> None:
     try:
         frames = []
         for code, details in WORLD_BANK_INDICATORS.items():
-            path = latest_bronze_file("world_bank", code.replace(".", "_"))
+            path = latest_bronze_file("world_bank", code)
             df = transform_world_bank(read_json(path), details, str(path.relative_to(settings.PROJECT_ROOT)))
             logger.info("%s: %s vite, %s pa ndonje vler", code, len(df), int(df["value"].isna().sum()))
             frames.append(df)

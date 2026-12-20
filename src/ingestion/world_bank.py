@@ -1,9 +1,5 @@
 """Downladon indicator t'world bank te kosoves edhe i run dhanat raw (ashtu siq jan me gabime) ne shtrresen bronze"""
 from datetime import date
-import requests
-import json
-from datetime import date, datetime, timezone
-from pathlib import Path
 
 import requests
 
@@ -33,16 +29,16 @@ class WorldBankAPIError(Exception):
 def fetch_indicator(indicator_code: str) -> dict:
     """Downloado qdo faqe te nje indikatori dhe boni return me detaje te downloadit"""
     url = f"{WORLD_BANK_BASE_URL}/country/{WORLD_BANK_COUNTRY}/indicator/{indicator_code}"
-    params = {
+    params: dict[str, str | int] = {
         "format": "json",
         "per_page": PER_PAGE,
         "date": f"{WORLD_BANK_START_YEAR}:{date.today().year}",
-        "page": 1,
     }
 
     pages = []
+    page = 1  # numri i faqes eshte int me vete, jo vlere ne nje dict me str dhe int
     while True:
-        response = requests.get(url, params=params, timeout=TIMEOUT_SECONDS)
+        response = requests.get(url, params={**params, "page": page}, timeout=TIMEOUT_SECONDS)
         response.raise_for_status()  # stop ne erroret e HTTPs p.sh 404 ose 500
         payload = response.json()
 
@@ -57,15 +53,15 @@ def fetch_indicator(indicator_code: str) -> dict:
             indicator_code, paging["page"], paging["pages"], len(records),
         )
 
-        if int(paging["page"]) >= int(paging["pages"]) or params["page"] >= MAX_PAGES:
+        if int(paging["page"]) >= int(paging["pages"]) or page >= MAX_PAGES:
             break
-        params["page"] += 1
+        page += 1
 
     return {
         "source": "World Bank Indicators API v2",
         "indicator_code": indicator_code,
         "request_url": url,
-        "request_params": {k: v for k, v in params.items() if k != "page"},
+        "request_params": params,  # pa "page": faqet jane te ruajtura ne "pages"
         "downloaded_at_utc": utc_now_iso(),
         "total_records": int(pages[0][0]["total"]),
         "pages": pages,  # pergjigjet e API's, te pandryshume

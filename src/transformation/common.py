@@ -5,9 +5,14 @@ from pathlib import Path
 import pandas as pd
 
 from config import settings
+from src.utils.file_utils import bronze_file_prefix
 
-def latest_bronze_file(source_folder: str, name_prefix: str) -> Path:
-    """Kthe bronze file me te riun per nje dataset, p.sh data/bronze/ask/POP_01_<time>.json."""
+def latest_bronze_file(source_folder: str, name: str) -> Path:
+    """Kthe bronze file me te riun per nje dataset, p.sh 'POP-01' -> data/bronze/ask/POP_01_<time>.json.
+
+    `name` eshte i njejti emër qe iu dha save_bronze_json (id e regjistrit ose kodi i World Bank).
+    """
+    name_prefix = bronze_file_prefix(name)
     files = sorted((settings.BRONZE_DIR / source_folder).glob(f"{name_prefix}_*.json"))
     if not files:
         raise FileNotFoundError(
@@ -51,4 +56,9 @@ def save_silver(df: pd.DataFrame, name: str) -> Path:
 
 def to_naive_utc(iso_text: str) -> pd.Timestamp:
     """'2026-11-10T17:36:16+00:00' -> nje shenim kohe UTC pa info time-zone (qka SQL serveri ruan)"""
-    return pd.Timestamp(iso_text).tz_convert("UTC").tz_localize(None)
+    timestamp = pd.Timestamp(iso_text)
+    # nje tekst bosh/i pavlefshem jep NaT ("not a time") pa gabim; ndalo ketu me mesazh te qarte,
+    # jo me vone si NULL ne nje kolone NOT NULL (DownloadedAtUtc).
+    if not isinstance(timestamp, pd.Timestamp):
+        raise ValueError(f"Not a valid timestamp: {iso_text!r}")
+    return timestamp.tz_convert("UTC").tz_localize(None)

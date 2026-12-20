@@ -15,18 +15,18 @@ logger = get_logger(__name__)
 PIPELINE_NAME = "silver_population"
 SILVER_TABLE = "AskPopulation"
 
-# register id -> (Bronze file prefix, funksion qe e shndrron ne rreshta Silver)
+# register id -> funksioni qe e shndrron ne rreshta Silver (emri i skedarit Bronze del nga register id)
 TABLES = {
-    "POP-01": ("POP_01", transform_pop01),
-    "POP-04": ("POP_04", transform_pop04),
+    "POP-01": transform_pop01,
+    "POP-04": transform_pop04,
 }
 
 def run() -> None:
     run_id = audit.start_run(PIPELINE_NAME, ",".join(TABLES))  # source_id "POP-01,POP-04"
     try:
         frames = []
-        for register_id, (file_prefix, transform) in TABLES.items():
-            path = latest_bronze_file("ask", file_prefix)
+        for register_id, transform in TABLES.items():
+            path = latest_bronze_file("ask", register_id)
             source_file = str(path.relative_to(settings.PROJECT_ROOT))
             df = transform(read_json(path), source_file)
             logger.info(
