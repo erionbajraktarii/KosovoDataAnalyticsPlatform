@@ -3,3 +3,16 @@ POP_COUNT,Popullsia,Popullsia,Persons,Numri i personave,,1,0,1
 GDP_USD,Bruto Produkti Vendor (USD aktuale),Ekonomia,USD,USD aktuale,NY.GDP.MKTP.CD,0,0,2
 GDP_PER_CAPITA_USD,BPV për banor (USD aktuale),Ekonomia,USD,USD aktuale,NY.GDP.PCAP.CD,0,0,3
 GDP_GROWTH_PCT,Rritja e BPV-së (% vjetore),Ekonomia,Percent,Përqindje,NY.GDP.MKTP.KD.ZG,0,1,4
+LFS_PARTICIPATION_15_64,Shkalla e pjesëmarrjes në fuqinë punëtore (15-64 vjeç),Punësimi,Percent,Përqindje,EMP-01:0,0,1,5
+LFS_INACTIVITY_15_64,Shkalla e joaktivitetit ekonomik (15-64 vjeç),Punësimi,Percent,Përqindje,EMP-01:1,0,1,6
+LFS_EMPLOYMENT_15_64,Shkalla e punësimit (15-64 vjeç),Punësimi,Percent,Përqindje,EMP-01:2,0,1,7
+LFS_UNEMPLOYMENT_15_64,Shkalla e papunësisë (15-64 vjeç),Punësimi,Percent,Përqindje,EMP-01:3,0,1,8
+LFS_YOUTH_PARTICIPATION_15_24,Shkalla e fuqisë punëtore tek të rinjtë (15-24 vjeç),Punësimi,Percent,Përqindje,EMP-01:4,0,1,9
+LFS_YOUTH_EMPLOYMENT_15_24,Shkalla e punësimit tek të rinjtë (15-24 vjeç),Punësimi,Percent,Përqindje,EMP-01:5,0,1,10
+LFS_YOUTH_UNEMPLOYMENT_15_24,Shkalla e papunësisë tek të rinjtë (15-24 vjeç),Punësimi,Percent,Përqindje,EMP-01:6,0,1,11
+LFS_YOUTH_NEET_15_24,Të rinjtë NEET (15-24 vjeç),Punësimi,Percent,Përqindje,EMP-01:7,0,1,12
+LFS_VULNERABLE_EMPL_15_64,Punësimi i paqëndrueshëm në punësimin e përgjithshëm (15-64 vjeç),Punësimi,Percent,Përqindje,EMP-01:8,0,1,13
+HICP_INDEX_2015,IHÇK – indeksi (2015=100),Ekonomia,Index,Indeks (2015=100),ECO-01:0 (2015=100),0,1,14
+HICP_INDEX_2025,IHÇK – indeksi (2025=100),Ekonomia,Index,Indeks (2025=100),ECO-01:0 (2025=100),0,1,15
+HICP_MOM_PCT,IHÇK – ndryshimi mujor i çmimeve (%),Ekonomia,Percent,Përqindje,ECO-01:1,0,1,16
+HICP_YOY_PCT,IHÇK – ndryshimi vjetor i çmimeve (%),Ekonomia,Percent,Përqindje,ECO-01:2,0,1,17

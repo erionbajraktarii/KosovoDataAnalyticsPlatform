@@ -5,9 +5,9 @@
 USE KosovoAnalytics;
 GO
 
--- 1. Te 8 view-t ekzistojne ne skemen report.
-SELECT N'Views in schema report' AS CheckName, 8 AS Expected, COUNT(*) AS Actual,
-       CASE WHEN COUNT(*) = 8 THEN N'OK' ELSE N'CHECK' END AS Result
+-- 1. Te 9 view-t ekzistojne ne skemen report.
+SELECT N'Views in schema report' AS CheckName, 9 AS Expected, COUNT(*) AS Actual,
+       CASE WHEN COUNT(*) = 9 THEN N'OK' ELSE N'CHECK' END AS Result
 FROM sys.views AS v
 JOIN sys.schemas AS s ON s.schema_id = v.schema_id
 WHERE s.name = N'report';
@@ -25,6 +25,7 @@ FROM (
     UNION ALL SELECT N'DimIndicator',   (SELECT COUNT(*) FROM gold.DimIndicator),   (SELECT COUNT(*) FROM report.DimIndicator)
     UNION ALL SELECT N'FactPopulation', (SELECT COUNT(*) FROM gold.FactPopulation), (SELECT COUNT(*) FROM report.FactPopulation)
     UNION ALL SELECT N'FactEconomy',    (SELECT COUNT(*) FROM gold.FactEconomy),    (SELECT COUNT(*) FROM report.FactEconomy)
+    UNION ALL SELECT N'FactLabourMarket', (SELECT COUNT(*) FROM gold.FactLabourMarket), (SELECT COUNT(*) FROM report.FactLabourMarket)
 ) AS counts;
 GO
 
@@ -37,6 +38,8 @@ FROM (
                      (SELECT COUNT(*) FROM report.FactPopulation WHERE ObservationTypeSq IS NULL) AS Actual
     UNION ALL SELECT N'FactEconomy: ObservationTypeSq NULL',
                      (SELECT COUNT(*) FROM report.FactEconomy WHERE ObservationTypeSq IS NULL)
+    UNION ALL SELECT N'FactLabourMarket: ObservationTypeSq NULL',
+                     (SELECT COUNT(*) FROM report.FactLabourMarket WHERE ObservationTypeSq IS NULL)
     UNION ALL SELECT N'DimPeriod: PeriodTypeSq NULL',
                      (SELECT COUNT(*) FROM report.DimPeriod WHERE PeriodTypeSq IS NULL)
     UNION ALL SELECT N'DimSource: UrlForReport NULL',

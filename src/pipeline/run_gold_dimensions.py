@@ -195,6 +195,10 @@ SILVER_SOURCE_CODES = text("""
 SELECT DISTINCT N'silver.AskPopulation' AS source, register_id FROM silver.AskPopulation
 UNION
 SELECT DISTINCT N'silver.WorldBankIndicator', register_id FROM silver.WorldBankIndicator
+UNION
+SELECT DISTINCT N'silver.AskLabourMarket', register_id FROM silver.AskLabourMarket
+UNION
+SELECT DISTINCT N'silver.AskPrices', register_id FROM silver.AskPrices
 """)
 
 # vitet qe ekzistojne ne Silver: secili duhet me pas rresht ne DimPeriod
@@ -202,6 +206,10 @@ SILVER_YEARS = text("""
 SELECT DISTINCT N'silver.AskPopulation' AS source, [year] FROM silver.AskPopulation
 UNION
 SELECT DISTINCT N'silver.WorldBankIndicator', [year] FROM silver.WorldBankIndicator
+UNION
+SELECT DISTINCT N'silver.AskLabourMarket', [year] FROM silver.AskLabourMarket
+UNION
+SELECT DISTINCT N'silver.AskPrices', [year] FROM silver.AskPrices
 """)
 
 # kodet/emrat e ASK per gjinine dhe grupmoshen, me emra kolonash te njejte per check_ask_labels

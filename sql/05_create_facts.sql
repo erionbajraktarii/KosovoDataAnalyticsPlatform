@@ -70,3 +70,49 @@ END
 ELSE
     PRINT 'Table gold.FactEconomy already exists.';
 GO
+
+-- FactEconomy pranon edhe IHCK-ne e ASK (ECO-01, mujore): ObservationType 'PriceIndex'.
+-- Nje CHECK nuk ndryshohet me ALTER: fshihet dhe krijohet prap. Idempotent: vetem kur s'e njeh ende 'PriceIndex'.
+IF EXISTS (
+    SELECT 1 FROM sys.check_constraints
+    WHERE name = N'CK_FactEconomy_ObservationType'
+      AND parent_object_id = OBJECT_ID(N'gold.FactEconomy')
+      AND definition NOT LIKE N'%PriceIndex%'
+)
+BEGIN
+    ALTER TABLE gold.FactEconomy DROP CONSTRAINT CK_FactEconomy_ObservationType;
+    ALTER TABLE gold.FactEconomy ADD CONSTRAINT CK_FactEconomy_ObservationType
+        CHECK (ObservationType IN (N'Compiled', N'PriceIndex'));
+    PRINT 'CK_FactEconomy_ObservationType now allows PriceIndex.';
+END
+GO
+
+-- tregu i punes: nje rresht per burim x vit x gjini x tregues (Anketa e Fuqise Punetore, EMP-01).
+-- Vlerat jane perqindje (DimIndicator.UnitCode = Percent): KURR SUM, as mes gjinive.
+IF OBJECT_ID(N'gold.FactLabourMarket', N'U') IS NULL
+BEGIN
+    CREATE TABLE gold.FactLabourMarket (
+        SourceKey        INT           NOT NULL,  -- EMP-01
+        PeriodKey        INT           NOT NULL,  -- viti (PeriodType = Year)
+        SexKey           INT           NOT NULL,  -- Gjithsej / Meshkuj / Femra
+        IndicatorKey     INT           NOT NULL,  -- LFS_*
+        Value            FLOAT         NULL,      -- perqindje si i publikoi ASK; NULL = s'ka vlere, KURR 0
+        ObservationType  NVARCHAR(30)  NOT NULL,  -- Survey (AFP) - KURR mos e perkthe
+        SourceFile       NVARCHAR(400) NOT NULL,
+        DownloadedAtUtc  DATETIME2(0)  NOT NULL,
+        LoadedAtUtc      DATETIME2(0)  NOT NULL
+            CONSTRAINT DF_FactLabourMarket_LoadedAtUtc DEFAULT SYSUTCDATETIME(),
+        UpdatedAtUtc     DATETIME2(0)  NULL,
+        CONSTRAINT PK_FactLabourMarket PRIMARY KEY (SourceKey, PeriodKey, SexKey, IndicatorKey),
+        CONSTRAINT FK_FactLabourMarket_Source    FOREIGN KEY (SourceKey)    REFERENCES gold.DimSource (SourceKey),
+        CONSTRAINT FK_FactLabourMarket_Period    FOREIGN KEY (PeriodKey)    REFERENCES gold.DimPeriod (PeriodKey),
+        CONSTRAINT FK_FactLabourMarket_Sex       FOREIGN KEY (SexKey)       REFERENCES gold.DimSex (SexKey),
+        CONSTRAINT FK_FactLabourMarket_Indicator FOREIGN KEY (IndicatorKey) REFERENCES gold.DimIndicator (IndicatorKey),
+        CONSTRAINT CK_FactLabourMarket_ObservationType CHECK (ObservationType IN (N'Survey')),
+        CONSTRAINT CK_FactLabourMarket_Value CHECK (Value IS NULL OR Value BETWEEN 0 AND 100)
+    );
+    PRINT 'Table gold.FactLabourMarket created.';
+END
+ELSE
+    PRINT 'Table gold.FactLabourMarket already exists.';
+GO

@@ -122,13 +122,29 @@ SELECT SourceKey,
        Value,                           -- NULL = burimi s'ka vlere per ate vit
        ObservationType,
        CASE ObservationType
-           WHEN N'Compiled' THEN N'I përpiluar (llogaritë kombëtare)'
+           WHEN N'Compiled'   THEN N'I përpiluar (llogaritë kombëtare)'
+           WHEN N'PriceIndex' THEN N'Indeks çmimesh (IHÇK)'
        END AS ObservationTypeSq,
        DownloadedAtUtc
 FROM gold.FactEconomy;
 GO
 
--- permbledhje: view-t qe ekzistojne ne skemen report (duhet me qene 8)
+-- tregu i punes: perqindje sipas vitit, gjinise dhe treguesit. KURR SUM (as mes gjinive, as mes viteve).
+CREATE OR ALTER VIEW report.FactLabourMarket AS
+SELECT SourceKey,
+       PeriodKey,
+       SexKey,
+       IndicatorKey,
+       Value,                           -- perqindje; NULL = s'ka vlere
+       ObservationType,
+       CASE ObservationType
+           WHEN N'Survey' THEN N'Anketë (Anketa e Fuqisë Punëtore)'
+       END AS ObservationTypeSq,
+       DownloadedAtUtc
+FROM gold.FactLabourMarket;
+GO
+
+-- permbledhje: view-t qe ekzistojne ne skemen report (duhet me qene 9)
 SELECT s.name AS schema_name, v.name AS view_name
 FROM sys.views AS v
 JOIN sys.schemas AS s ON s.schema_id = v.schema_id

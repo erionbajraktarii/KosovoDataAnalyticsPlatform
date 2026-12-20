@@ -6,9 +6,10 @@ from config.sources import WORLD_BANK_INDICATORS
 
 INDICATOR_FILE = settings.PROJECT_ROOT / "config" / "indicators.csv"
 
-# njesite qe kodi i njeh. Kur vjen nje njesi e re (p.sh. EUR, Thousands, Index ne Phase 5),
-# shtoje ketu me qellim - nje njesi e panjohur ndalon load-in, qe mos me i perzi njesite.
-ALLOWED_UNITS = {"Persons", "USD", "Percent"}
+# njesite qe kodi i njeh. Kur vjen nje njesi e re (p.sh. EUR, Thousands), shtoje ketu me qellim -
+# nje njesi e panjohur ndalon load-in, qe mos me i perzi njesite. Index = IHCK (baza ne UnitSq).
+ALLOWED_UNITS = {"Persons", "USD", "Percent", "Index"}
+MAX_CODE_LENGTH = 30  # IndicatorCode / SourceIndicatorCode jane NVARCHAR(30) ne gold.DimIndicator dhe Silver
 
 
 def load_indicator_reference() -> pd.DataFrame:
@@ -24,6 +25,10 @@ def load_indicator_reference() -> pd.DataFrame:
     external = df.loc[df["source_indicator_code"] != "", "source_indicator_code"]
     if external.duplicated().any():
         problems.append(f"duplicate source_indicator_code: {external[external.duplicated()].tolist()}")
+    for column in ["indicator_code", "source_indicator_code"]:
+        too_long = [code for code in df[column] if len(code) > MAX_CODE_LENGTH]
+        if too_long:
+            problems.append(f"{column} longer than {MAX_CODE_LENGTH} characters: {too_long}")
     unknown_units = sorted(set(df["unit_code"]) - ALLOWED_UNITS)
     if unknown_units:
         problems.append(f"unknown unit_code {unknown_units}, allowed: {sorted(ALLOWED_UNITS)}")

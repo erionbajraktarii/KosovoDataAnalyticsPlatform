@@ -1,4 +1,5 @@
-"""boni load tabelat e fakteve Gold: FactPopulation (silver.AskPopulation), FactEconomy (silver.WorldBankIndicator)."""
+"""boni load tabelat e fakteve Gold: FactPopulation (silver.AskPopulation), FactEconomy (silver.WorldBankIndicator
++ silver.AskPrices) dhe FactLabourMarket (silver.AskLabourMarket)."""
 from collections import Counter
 
 import pandas as pd
@@ -118,9 +119,27 @@ JOIN gold.DimIndicator AS i ON i.SourceIndicatorCode = w.indicator_code
 WHERE w.unit_sq <> i.UnitSq
 """)
 
-MERGE_ECONOMY = text(f"""
+# IHCK i ASK (ECO-01): muaji gjendet ne DimPeriod me PeriodType = Month, treguesi me kodin tone
+# (Silver e ka perkthye kodin e ASK dhe e ka kontrolluar etiketen).
+PRICES_SOURCE_ROWS = """
+SELECT s.SourceKey, p.PeriodKey, i.IndicatorKey,
+       a.value AS Value,
+       CASE WHEN a.register_id = N'ECO-01' THEN N'PriceIndex' END AS ObservationType,
+       a.source_file AS SourceFile,
+       a.downloaded_at_utc AS DownloadedAtUtc
+FROM silver.AskPrices AS a
+JOIN gold.DimSource    AS s ON s.SourceCode = a.register_id
+JOIN gold.DimPeriod    AS p ON p.PeriodType = N'Month' AND p.[Year] = a.[year] AND p.[Month] = a.[month]
+JOIN gold.DimIndicator AS i ON i.IndicatorCode = a.indicator_code
+"""
+PRICES_SOURCES = {"ECO-01"}
+COUNT_PRICES_JOINED = text(f"SELECT COUNT(*) FROM ({PRICES_SOURCE_ROWS}) AS joined")  # konstante jone, pa input
+COUNT_PRICES = text("SELECT COUNT(*) FROM silver.AskPrices")
+PRICES_REGISTER_IDS = text("SELECT DISTINCT register_id FROM silver.AskPrices")
+
+MERGE_ECONOMY_TEMPLATE = """
 MERGE gold.FactEconomy AS target
-USING ({ECONOMY_SOURCE_ROWS}) AS source
+USING ({source_rows}) AS source
 ON  target.SourceKey = source.SourceKey
 AND target.PeriodKey = source.PeriodKey
 AND target.IndicatorKey = source.IndicatorKey
@@ -138,18 +157,77 @@ WHEN NOT MATCHED BY TARGET THEN
     VALUES (source.SourceKey, source.PeriodKey, source.IndicatorKey, source.Value, source.ObservationType,
             source.SourceFile, source.DownloadedAtUtc)
 OUTPUT $action;
-""")
+"""
+# i njejti MERGE per dy burime (World Bank vjetor, ASK mujor); vetem pjesa USING ndryshon. Konstante, pa input.
+MERGE_ECONOMY = text(MERGE_ECONOMY_TEMPLATE.format(source_rows=ECONOMY_SOURCE_ROWS))
+MERGE_PRICES = text(MERGE_ECONOMY_TEMPLATE.format(source_rows=PRICES_SOURCE_ROWS))
 
 ECONOMY_SUMMARY = text("""
-SELECT i.IndicatorCode, i.UnitCode, COUNT(*) AS Rows,
+SELECT i.IndicatorCode, i.UnitCode, p.PeriodType, COUNT(*) AS Rows,
        SUM(CASE WHEN f.Value IS NULL THEN 1 ELSE 0 END) AS NullRows,
        MIN(CASE WHEN f.Value IS NOT NULL THEN p.[Year] END) AS FirstYearWithValue,
        MAX(p.[Year]) AS LastYear
 FROM gold.FactEconomy AS f
 JOIN gold.DimIndicator AS i ON i.IndicatorKey = f.IndicatorKey
 JOIN gold.DimPeriod    AS p ON p.PeriodKey = f.PeriodKey
-GROUP BY i.IndicatorCode, i.UnitCode, i.SortOrder
+GROUP BY i.IndicatorCode, i.UnitCode, p.PeriodType, i.SortOrder
 ORDER BY i.SortOrder
+""")
+
+# --- FactLabourMarket ---------------------------------------------------------------------------
+
+LABOUR_SOURCES = {"EMP-01"}
+
+# gjinia lidhet me kodin TONE (DimSex.SexCode): kodet e ASK per gjinine ne EMP-01 jane tjera nga POP-01,
+# prandaj Silver i ka perkthye ne T/M/F me kontroll te etiketave.
+LABOUR_SOURCE_ROWS = """
+SELECT s.SourceKey, p.PeriodKey, sx.SexKey, i.IndicatorKey,
+       l.value AS Value,
+       CASE WHEN l.register_id = N'EMP-01' THEN N'Survey' END AS ObservationType,
+       l.source_file AS SourceFile,
+       l.downloaded_at_utc AS DownloadedAtUtc
+FROM silver.AskLabourMarket AS l
+JOIN gold.DimSource    AS s  ON s.SourceCode = l.register_id
+JOIN gold.DimPeriod    AS p  ON p.PeriodType = N'Year' AND p.[Year] = l.[year]
+JOIN gold.DimSex       AS sx ON sx.SexCode = l.sex_code
+JOIN gold.DimIndicator AS i  ON i.IndicatorCode = l.indicator_code AND i.UnitCode = N'Percent'
+"""
+COUNT_LABOUR_JOINED = text(f"SELECT COUNT(*) FROM ({LABOUR_SOURCE_ROWS}) AS joined")  # konstante jone, pa input
+COUNT_LABOUR = text("SELECT COUNT(*) FROM silver.AskLabourMarket")
+LABOUR_REGISTER_IDS = text("SELECT DISTINCT register_id FROM silver.AskLabourMarket")
+
+MERGE_LABOUR = text(f"""
+MERGE gold.FactLabourMarket AS target
+USING ({LABOUR_SOURCE_ROWS}) AS source
+ON  target.SourceKey = source.SourceKey
+AND target.PeriodKey = source.PeriodKey
+AND target.SexKey = source.SexKey
+AND target.IndicatorKey = source.IndicatorKey
+WHEN MATCHED AND EXISTS (
+        SELECT source.Value, source.ObservationType, source.SourceFile, source.DownloadedAtUtc
+        EXCEPT
+        SELECT target.Value, target.ObservationType, target.SourceFile, target.DownloadedAtUtc)
+    THEN UPDATE SET Value = source.Value,
+                    ObservationType = source.ObservationType,
+                    SourceFile = source.SourceFile,
+                    DownloadedAtUtc = source.DownloadedAtUtc,
+                    UpdatedAtUtc = SYSUTCDATETIME()
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT (SourceKey, PeriodKey, SexKey, IndicatorKey, Value, ObservationType, SourceFile, DownloadedAtUtc)
+    VALUES (source.SourceKey, source.PeriodKey, source.SexKey, source.IndicatorKey, source.Value,
+            source.ObservationType, source.SourceFile, source.DownloadedAtUtc)
+OUTPUT $action;
+""")
+
+LABOUR_SUMMARY = text("""
+SELECT sx.SexCode, COUNT(*) AS Rows, COUNT(DISTINCT f.IndicatorKey) AS Indicators,
+       MIN(p.[Year]) AS FirstYear, MAX(p.[Year]) AS LastYear,
+       SUM(CASE WHEN f.Value IS NULL THEN 1 ELSE 0 END) AS NullRows
+FROM gold.FactLabourMarket AS f
+JOIN gold.DimSex    AS sx ON sx.SexKey = f.SexKey
+JOIN gold.DimPeriod AS p  ON p.PeriodKey = f.PeriodKey
+GROUP BY sx.SexCode, sx.SortOrder
+ORDER BY sx.SortOrder
 """)
 
 # kodet/emrat e ASK ne Silver (te njejtat pyetje si te run_gold_dimensions)
@@ -219,26 +297,37 @@ def check_economy_inputs() -> int:
     for row in mismatches.itertuples():
         problems.append(f"{row.indicator_code}: unit is '{row.silver_unit}' in Silver but '{row.gold_unit}' in DimIndicator")
 
+    unknown = sorted(set(pd.read_sql(PRICES_REGISTER_IDS, engine)["register_id"]) - PRICES_SOURCES)
+    if unknown:
+        problems.append(f"silver.AskPrices has sources FactEconomy doesn't know: {unknown}")
+
+    silver_rows = 0
     with engine.connect() as conn:
-        silver_rows = conn.execute(COUNT_WORLD_BANK).scalar_one()
-        joined_rows = conn.execute(COUNT_ECONOMY_JOINED).scalar_one()
-    if joined_rows != silver_rows:
-        problems.append(
-            f"only {joined_rows} of {silver_rows} Silver rows found keys in every dimension - "
-            "run run_gold_dimensions first, or indicators.csv is missing a World Bank code"
-        )
+        for label, count_silver, count_joined in [
+            ("silver.WorldBankIndicator", COUNT_WORLD_BANK, COUNT_ECONOMY_JOINED),
+            ("silver.AskPrices", COUNT_PRICES, COUNT_PRICES_JOINED),
+        ]:
+            rows = conn.execute(count_silver).scalar_one()
+            joined = conn.execute(count_joined).scalar_one()
+            silver_rows += rows
+            if joined != rows:
+                problems.append(
+                    f"{label}: only {joined} of {rows} rows found keys in every dimension - "
+                    "run run_gold_dimensions first, or indicators.csv is missing a code"
+                )
 
     if problems:
         raise ValueError("FactEconomy inputs are not valid:\n" + "\n".join(problems))
-    logger.info("Check passed: gjitha %s rreshtat e World Bank kan qelsa dhe njesi te njejta", silver_rows)
+    logger.info("Check passed: gjitha %s rreshtat (World Bank + IHCK) kan qelsa dhe njesi te njejta", silver_rows)
     return silver_rows
 
 
 def load_fact_economy() -> int:
     silver_rows = check_economy_inputs()
 
-    with get_engine().begin() as conn:
+    with get_engine().begin() as conn:  # te dy burimet ne nje transaksion
         actions = Counter(row[0] for row in conn.execute(MERGE_ECONOMY))
+        actions.update(row[0] for row in conn.execute(MERGE_PRICES))
         summary = pd.read_sql(ECONOMY_SUMMARY, conn)
 
     unchanged = silver_rows - sum(actions.values())
@@ -248,10 +337,49 @@ def load_fact_economy() -> int:
     return int(summary["Rows"].sum())
 
 
+def check_labour_inputs() -> int:
+    """Burime te njohura dhe qelsa per qdo rresht Silver (perfshi njesine Percent ne JOIN)."""
+    engine = get_engine()
+    problems = []
+
+    unknown = sorted(set(pd.read_sql(LABOUR_REGISTER_IDS, engine)["register_id"]) - LABOUR_SOURCES)
+    if unknown:
+        problems.append(f"silver.AskLabourMarket has sources FactLabourMarket doesn't know: {unknown}")
+
+    with engine.connect() as conn:
+        silver_rows = conn.execute(COUNT_LABOUR).scalar_one()
+        joined_rows = conn.execute(COUNT_LABOUR_JOINED).scalar_one()
+    if joined_rows != silver_rows:
+        problems.append(
+            f"only {joined_rows} of {silver_rows} Silver rows found keys in every dimension "
+            "(or an indicator is not Percent) - run run_gold_dimensions first"
+        )
+
+    if problems:
+        raise ValueError("FactLabourMarket inputs are not valid:\n" + "\n".join(problems))
+    logger.info("Check passed: gjitha %s rreshtat e tregut te punes kan qelsa", silver_rows)
+    return silver_rows
+
+
+def load_fact_labour_market() -> int:
+    silver_rows = check_labour_inputs()
+
+    with get_engine().begin() as conn:
+        actions = Counter(row[0] for row in conn.execute(MERGE_LABOUR))
+        summary = pd.read_sql(LABOUR_SUMMARY, conn)
+
+    unchanged = silver_rows - sum(actions.values())
+    logger.info("FactLabourMarket: %s inserted, %s updated, %s unchanged",
+                actions.get("INSERT", 0), actions.get("UPDATE", 0), unchanged)
+    logger.info("gold.FactLabourMarket per gjini:\n%s", summary.to_string(index=False))
+    return int(summary["Rows"].sum())
+
+
 # (emri ne audit, funksioni, tabela). Faktet nuk varen nga njera-tjetra, vetem nga dimensionet.
 FACTS = [
     ("FactPopulation", load_fact_population, "gold.FactPopulation"),
     ("FactEconomy", load_fact_economy, "gold.FactEconomy"),
+    ("FactLabourMarket", load_fact_labour_market, "gold.FactLabourMarket"),
 ]
 
 

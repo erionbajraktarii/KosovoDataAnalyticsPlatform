@@ -47,6 +47,34 @@ def pxweb_to_dataframe(bronze: dict) -> pd.DataFrame:
         records.append(record)
     return pd.DataFrame(records)
 
+def parse_number(text: str, missing_markers: set[str]) -> float | None:
+    """'43.2' -> 43.2, nje shenues mungese i njohur ('.', ':') -> None. Qdo tekst tjeter jep ValueError."""
+    value = text.strip()
+    if value in missing_markers:
+        return None
+    return float(value)
+
+
+def map_ask_codes(register_id: str, codes: pd.Series, labels: pd.Series,
+                  mapping: dict[str, tuple[str, str]]) -> pd.Series:
+    """Kodi i ASK (pozicion) -> kodi yn, VETEM nese etiketa e ASK eshte ajo qe presim.
+
+    mapping: {"0": ("KODI_YNE", "etiketa e pritur"), ...}. Etiketat krahasohen pa hapesira anash
+    (ASK dergon p.sh. " Femra"). Nje kod i panjohur ose nje etikete tjeter -> ValueError, sepse
+    ASK mund ta kete renditur listen ndryshe dhe numrat do shkonin te treguesi i gabuar.
+    """
+    problems = []
+    for code, label in sorted(set(zip(codes, labels.str.strip()))):
+        expected = mapping.get(code)
+        if expected is None:
+            problems.append(f"ASK code {code} ('{label}') is not in the mapping")
+        elif expected[1] != label:
+            problems.append(f"ASK code {code} is '{label}', expected '{expected[1]}'")
+    if problems:
+        raise ValueError(f"{register_id}: ASK codes don't match the mapping:\n" + "\n".join(problems))
+    return codes.map(lambda code: mapping[code][0])
+
+
 def save_silver(df: pd.DataFrame, name: str) -> Path:
     """Ruaje nje tabel Silver si data/silver/<name>.parquet (ndryshon qdo run)"""
     settings.SILVER_DIR.mkdir(parents=True, exist_ok=True)

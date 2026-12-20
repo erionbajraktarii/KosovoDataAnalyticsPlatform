@@ -6,18 +6,19 @@
 USE KosovoAnalytics;
 GO
 
--- 1. Sa rreshta ka qdo dimension dhe a kane mbet qelsat stabil.
---    MaxKey = Rows do me thene qe MERGE nuk ka shtu rreshta te dyfisht (IDENTITY s'kthehet mbrapa).
---    Nese ndonjehere MaxKey > Rows pa arsye, MERGE ka fut rreshta qe s'duhej.
+-- 1. Sa rreshta ka qdo dimension. Rows = ExpectedRows + kodet UNIQUE = asnje rresht i dyfishte.
+--    MaxKey tregohet vetem per informacion: SQL Server i rezervon numrat IDENTITY ne blloqe 1000 dhe
+--    pas nje restarti te serverit i kapercen (p.sh. DimIndicator 5..17 -> 1002..1014). Qelsat duhet me
+--    qene unike, jo pa vrima. Prova e idempotences eshte run-i i dyte: "0 inserted" ne log.
 SELECT Dim, ExpectedRows, Rows, MaxKey,
-       CASE WHEN Rows = ExpectedRows AND MaxKey = Rows THEN N'OK' ELSE N'CHECK' END AS Result
+       CASE WHEN Rows = ExpectedRows THEN N'OK' ELSE N'CHECK' END AS Result
 FROM (
               SELECT N'DimMunicipality' AS Dim, 39  AS ExpectedRows, COUNT(*) AS Rows, MAX(MunicipalityKey) AS MaxKey FROM gold.DimMunicipality
     UNION ALL SELECT N'DimSex',              3,   COUNT(*), MAX(SexKey)      FROM gold.DimSex
     UNION ALL SELECT N'DimAgeGroup',         19,  COUNT(*), MAX(AgeGroupKey) FROM gold.DimAgeGroup
     UNION ALL SELECT N'DimPeriod',           527, COUNT(*), MAX(PeriodKey)   FROM gold.DimPeriod
     UNION ALL SELECT N'DimSource',           34,  COUNT(*), MAX(SourceKey)   FROM gold.DimSource
-    UNION ALL SELECT N'DimIndicator',        4,   COUNT(*), MAX(IndicatorKey) FROM gold.DimIndicator
+    UNION ALL SELECT N'DimIndicator',        17,  COUNT(*), MAX(IndicatorKey) FROM gold.DimIndicator
 ) AS counts;
 -- Shenim: ExpectedRows ndryshon kur e zgjerojme nje liste (p.sh. LAST_YEAR ne periods.py,
 -- rreshta te ri ne regjister). Atehere ndrysho numrin ketu, ne te njejtin commit.

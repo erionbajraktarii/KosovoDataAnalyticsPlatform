@@ -96,7 +96,37 @@ FROM (
 ) AS missing_or_different;
 GO
 
--- 6. Run-et e fundit ne audit per faktet: te gjitha duhet me qene 'Succeeded'.
+-- 6. IHCK (ECO-01) ne FactEconomy: rreshta mujore per tregues. Indeksi ndahet ne dy baza:
+--    2015=100 deri 2026M03, 2025=100 nga 2026M04 (ASK e ndryshoi bazen pa ndryshu etiketen).
+SELECT e.IndicatorCode, e.ExpectedRows, COUNT(f.IndicatorKey) AS Rows, MIN(p.PeriodCode) AS FirstMonth, MAX(p.PeriodCode) AS LastMonth,
+       CASE WHEN COUNT(f.IndicatorKey) = e.ExpectedRows AND MIN(p.PeriodCode) = e.ExpectedFirst AND MAX(p.PeriodCode) = e.ExpectedLast
+            THEN N'OK' ELSE N'CHECK' END AS Result
+FROM (VALUES (N'HICP_INDEX_2015', 291, N'2002-M01', N'2026-M03'),
+             (N'HICP_INDEX_2025', 8,   N'2026-M04', N'2026-M11'),
+             (N'HICP_MOM_PCT',    299, N'2002-M01', N'2026-M11'),
+             (N'HICP_YOY_PCT',    299, N'2002-M01', N'2026-M11')) AS e (IndicatorCode, ExpectedRows, ExpectedFirst, ExpectedLast)
+JOIN gold.DimIndicator AS i ON i.IndicatorCode = e.IndicatorCode
+LEFT JOIN gold.FactEconomy AS f ON f.IndicatorKey = i.IndicatorKey
+LEFT JOIN gold.DimPeriod AS p ON p.PeriodKey = f.PeriodKey AND p.PeriodType = N'Month'
+GROUP BY e.IndicatorCode, e.ExpectedRows, e.ExpectedFirst, e.ExpectedLast
+ORDER BY e.IndicatorCode;
+GO
+
+-- 7. FactLabourMarket: 9 tregues x 13 vite (2012-2024) x 3 gjini = 351; vlerat 0-100; shkalla e papunesise
+--    2024 (Gjithsej) si e publikoi ASK: 10.8 %.
+SELECT N'FactLabourMarket rows' AS CheckName, CAST(351 AS FLOAT) AS Expected, CAST(COUNT(*) AS FLOAT) AS Actual,
+       CASE WHEN COUNT(*) = 351 THEN N'OK' ELSE N'CHECK' END AS Result
+FROM gold.FactLabourMarket
+UNION ALL
+SELECT N'Unemployment 2024, total (%)', 10.8, ROUND(f.Value, 1),
+       CASE WHEN f.Value = 10.8 THEN N'OK' ELSE N'CHECK' END
+FROM gold.FactLabourMarket AS f
+JOIN gold.DimIndicator AS i ON i.IndicatorKey = f.IndicatorKey AND i.IndicatorCode = N'LFS_UNEMPLOYMENT_15_64'
+JOIN gold.DimSex       AS sx ON sx.SexKey = f.SexKey AND sx.SexCode = N'T'
+JOIN gold.DimPeriod    AS p ON p.PeriodKey = f.PeriodKey AND p.[Year] = 2024;
+GO
+
+-- 8. Run-et e fundit ne audit per faktet: te gjitha duhet me qene 'Succeeded'.
 SELECT TOP (10) RunId, SourceId, Status, RowsRead, StartedAtUtc, ErrorMessage
 FROM audit.PipelineRun
 WHERE PipelineName = N'gold_facts'
