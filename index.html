@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Udhëzuesi i projektit – Kosovo Data Analytics Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e9eef1);--soft:light-dark(#4a4f55,#a9b6bd);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#7ab8d6);--panel:light-dark(#e3ecf0,#18262e);--rule:light-dark(#cfd8dd,#2b3b44);--code:light-dark(#f4f7f8,#0b1317)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);max-width:22ch}
+h2{font-size:clamp(28px,3.4vw,38px);padding-top:.6em;border-top:1px solid var(--rule)}
+h3{font-size:21px;margin-top:1.4em}
+p,li{max-width:72ch}
+a{color:var(--slate)}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 12px;margin-bottom:18px}
+.lead{font-size:19px;color:var(--soft);max-width:64ch}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:26px 0}
+.nums div{padding:14px 16px 14px 0}
+.nums b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:34px;line-height:1.1}
+.nums span{font-size:14px;color:var(--soft)}
+figure{margin:24px 0 0}
+figcaption{font-size:14px;color:var(--soft);margin-top:8px;max-width:80ch}
+.diagram{overflow-x:auto;background:var(--panel);padding:16px}
+.diagram svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--rule);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;padding:10px 12px;border:1px solid var(--rule)}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--red);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule)}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td:first-child{white-space:nowrap}
+.scroll{overflow-x:auto}
+code{font:13.5px/1.5 ui-monospace,Consolas,monospace;background:var(--code);padding:1px 5px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--code);padding:14px 16px;margin:0;border-left:3px solid var(--slate)}
+pre code{padding:0;background:none;overflow-wrap:normal}
+.codebox{margin:14px 0 18px}
+.codebar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--soft);padding:4px 0}
+.copy{font:600 13px Inter,sans-serif;background:none;color:var(--slate);border:1px solid var(--rule);padding:6px 12px;min-height:36px;cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--red)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 28px;margin:12px 0}
+.steps div{border-top:3px solid var(--slate);padding-top:10px;margin-top:12px}
+.steps b{font-family:"Source Serif 4",Georgia,serif;font-size:20px}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:0 36px}
+.file{border-top:1px solid var(--rule);padding:14px 0}
+.file h4{margin:0 0 4px;font:600 15px ui-monospace,Consolas,monospace;color:var(--slate)}
+.file p{margin:4px 0;font-size:15px}
+.file .tech{font-size:13px;color:var(--soft)}
+.note{background:var(--panel);padding:14px 18px;margin:16px 0;max-width:none}
+.red{color:var(--red);font-weight:600}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-size:12px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.shot{display:block;width:100%;height:auto;border:1px solid var(--rule)}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:24px}
+details.qa{border-top:1px solid var(--rule);padding:12px 0}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa p{margin:8px 0 0}
+ol.lines li{margin:4px 0}
+.path{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:baseline}
+.path b{font-family:"Source Serif 4",Georgia,serif;font-size:22px;color:var(--red)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+<span class="tab">Udhëzuesi i projektit</span>
+<h1>Tri burime zyrtare, një pipeline, një raport Power BI në shqip</h1>
+<p class="lead">Kosovo Data Analytics Platform i shkarkon statistikat nga Agjencia e Statistikave të Kosovës (ASK) dhe Banka Botërore, e ruan çdo përgjigje të papërpunuar, i pastron dhe i kontrollon të dhënat në SQL Server nëpër shtresat Bronze, Silver dhe Gold, dhe i paraqet në një raport Power BI me pesë faqe në shqip, përfshirë hartën e komunave. Ky udhëzues shpjegon si funksionon projekti, cilat teknologji përdor dhe çka bën secili skedar e secili funksion.</p>
+<div class="nums">
+<div><b>7</b><span>dataset-e të ngarkuara (nga 34 të hulumtuara)</span></div>
+<div><b>7.995</b><span>rreshta faktesh në Gold</span></div>
+<div><b>9 + 6 + 3</b><span>pamje raporti, dimensione, fakte</span></div>
+<div><b>39</b><span>masa DAX</span></div>
+<div><b>30</b><span>teste pytest pa internet</span></div>
+<div><b>38</b><span>komuna në hartë, të lidhura me kod</span></div>
+</div>
+<figure>
+<div class="diagram">
+<svg viewBox="0 0 1180 330" role="img" aria-label="Të dhënat rrjedhin nga e majta në të djathtë: API-të, skedarët JSON Bronze, tabelat Silver, skema yll Gold, pamjet report dhe Power BI. Listat e referencave ushqejnë Gold, dhe çdo hap shkruan një rresht auditimi.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="Inter,sans-serif" font-size="13" fill="none" stroke="currentColor" stroke-width="1.3">
+<rect x="10" y="40" width="150" height="58"/><rect x="10" y="118" width="150" height="58"/>
+<rect x="220" y="70" width="160" height="96"/>
+<rect x="440" y="70" width="160" height="96"/>
+<rect x="660" y="60" width="170" height="116" stroke="#e3120b" stroke-width="2.4"/>
+<rect x="890" y="70" width="120" height="96"/>
+<rect x="1060" y="70" width="110" height="96"/>
+<rect x="660" y="248" width="170" height="58" stroke-dasharray="4 3"/>
+<rect x="300" y="248" width="220" height="58" stroke-dasharray="4 3"/>
+<path d="M160 69H190V100H218" marker-end="url(#ar)"/><path d="M160 147H190V136H218" marker-end="url(#ar)"/>
+<path d="M380 118H438" marker-end="url(#ar)"/>
+<path d="M600 118H658" marker-end="url(#ar)"/>
+<path d="M830 118H888" marker-end="url(#ar)"/>
+<path d="M1010 118H1058" marker-end="url(#ar)"/>
+<path d="M745 248V178" marker-end="url(#ar)"/>
+<path d="M300 166V216H410V248" stroke-dasharray="4 3" marker-end="url(#ar)"/><path d="M520 166V230" stroke-dasharray="4 3"/><path d="M745 176V200H560V246" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+</g>
+<g font-family="Inter,sans-serif" font-size="13" fill="currentColor" text-anchor="middle">
+<text x="85" y="66" font-weight="600">ASKdata PxWeb</text><text x="85" y="84">GET metadata, POST</text>
+<text x="85" y="144" font-weight="600">World Bank API</text><text x="85" y="162">JSON, me faqe</text>
+<text x="300" y="98" font-weight="600">Bronze</text><text x="300" y="118">JSON i papërpunuar,</text><text x="300" y="136">kurrë i mbishkruar</text><text x="300" y="154">data/bronze/</text>
+<text x="520" y="98" font-weight="600">Silver</text><text x="520" y="118">rreshta të pastër, NULL</text><text x="520" y="136">Parquet +</text><text x="520" y="154">tabelat silver.*</text>
+<text x="745" y="88" font-weight="600" fill="#e3120b">Gold</text><text x="745" y="108">skema yll</text><text x="745" y="126">6 dimensione</text><text x="745" y="144">3 fakte</text><text x="745" y="162">MERGE, pa fshirje</text>
+<text x="950" y="104" font-weight="600">report</text><text x="950" y="124">9 pamje të holla</text><text x="950" y="142">etiketa shqip</text>
+<text x="1115" y="104" font-weight="600">Power BI</text><text x="1115" y="124">5 faqe,</text><text x="1115" y="142">39 masa</text>
+<text x="745" y="272" font-weight="600">Listat e referencave</text><text x="745" y="292">config/*.csv, kalendari</text>
+<text x="410" y="272" font-weight="600">audit.PipelineRun</text><text x="410" y="292">një rresht për çdo ekzekutim</text>
+<text x="408" y="110" font-size="12">pandas</text><text x="629" y="110" font-size="12">SQL</text><text x="859" y="110" font-size="12">views</text><text x="1034" y="110" font-size="12">Import</text>
+<text x="190" y="30" font-size="12">requests</text><text x="770" y="226" font-size="12" text-anchor="start">kode, emra</text>
+</g>
+</svg>
+</div>
+<figcaption>Të dhënat lëvizin vetëm në një drejtim, nga e majta në të djathtë. Secila shigjetë është një program që e ekzekuton; <code>python -m src.pipeline.run_all</code> i ekzekuton të gjitha me radhë. Vijat e ndërprera: çdo ekzekutim shkruan një rresht auditimi, dhe Gold i merr kodet tona dhe emrat shqip nga listat që i mbajmë me dorë.</figcaption>
+</figure>
+</div></header>
+
+<nav class="scroll band" style="padding-block:0" aria-label="Seksionet">
+<a href="#raporti">Raporti</a><a href="#teknologjite">Teknologjitë</a><a href="#ekzekutimi">Ekzekutimi</a><a href="#numri">Udhëtimi i një numri</a><a href="#konfigurimi">Konfigurimi</a><a href="#bronze">Bronze</a><a href="#silver">Silver</a><a href="#gold">Gold</a><a href="#harta">Harta</a><a href="#sql">SQL</a><a href="#pipeline">Pipeline</a><a href="#powerbi">Power BI</a><a href="#testet">Testet</a><a href="#zbulimet">Zbulimet</a><a href="#ripërdorimi">Ripërdorimi</a><a href="#intervista">Intervista</a><a href="#fjalorth">Fjalorth</a>
+</nav>
+
+<main>
+<section class="band" id="raporti"><div class="wrap">
+<h2>Raporti: pesë faqe në shqip</h2>
+<p>Çdo shifër në këto faqe është krahasuar me SQL Server dhe me burimin: popullsia 2024 <b>1.602.515</b> (me vlerësimet e ASK për veriun), 2011 <b>1.739.825</b>, papunësia 2024 <b>10,8 %</b>, inflacioni vjetor nëntor 2026 <b>5,9 %</b>. Raporti i plotë gjendet edhe si PDF në repo: <code>powerbi/KosovoAnalytics.pdf</code>.</p>
+<div class="shots">
+<figure><img class="shot" src="img/1_popullsia.png" alt="Faqja Popullsia: katër karta (1.602.515, 1.739.825, -8,9 %, 49,8 %), popullsia sipas komunës dhe piramida e moshës sipas gjinisë" loading="lazy"><figcaption><b>Popullsia.</b> Kartat, komunat sipas popullsisë 2024 dhe grupmoshat sipas gjinisë.</figcaption></figure>
+<figure><img class="shot" src="img/2_harta.png" alt="Faqja Harta e komunave: dy harta të Kosovës, popullsia 2024 në blu dhe ndryshimi 2011–2024 nga e kuqja në blu" loading="lazy"><figcaption><b>Harta e komunave.</b> Popullsia 2024 dhe ndryshimi 2011–2024; veriu mbetet gri sepse në 2011 nuk u numërua.</figcaption></figure>
+<figure><img class="shot" src="img/3_tregu_i_punes.png" alt="Faqja Tregu i punës: papunësia, punësimi, të rinjtë dhe hendeku gjinor 2012–2024" loading="lazy"><figcaption><b>Tregu i punës.</b> Anketa e Fuqisë Punëtore 2012–2024 sipas gjinisë.</figcaption></figure>
+<figure><img class="shot" src="img/4_ekonomia.png" alt="Faqja Ekonomia: BPV për banor, rritja e BPV-së dhe inflacioni mujor" loading="lazy"><figcaption><b>Ekonomia.</b> BPV nga Banka Botërore dhe inflacioni mujor (IHÇK) nga ASK.</figcaption></figure>
+<figure><img class="shot" src="img/5_burimet.png" alt="Faqja Burimet: tabela e burimeve me linqe dhe rregullat e leximit" loading="lazy"><figcaption><b>Burimet.</b> Çdo burim me linkun e tij, data e shkarkimit dhe rregullat si lexohen shifrat.</figcaption></figure>
+</div>
+</div></section>
+
+<section class="band" id="teknologjite"><div class="wrap">
+<h2>Secila teknologji bën një punë</h2>
+<p>Pirgu teknologjik është qëllimisht i vogël: Python i lëviz dhe i pastron të dhënat, SQL Server i ruan dhe i kontrollon, Power BI i shfaq. Gjithçka punon në një kompjuter Windows, pa kosto cloud.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Teknologjia</th><th>Çka bën këtu</th><th>Pse kjo dhe jo tjetër</th><th>Skedarët kryesorë</th></tr></thead>
+<tbody>
+<tr><td>Python 3.13 + <code>.venv</code></td><td>Ekzekuton çdo hap. Mjedisi virtual i mban versionet e paketave të projektit të ndara nga pjesa tjetër e kompjuterit.</td><td>Gjuha standarde për inxhinieri të dhënash; <code>.venv</code> e bën projektin të përsëritshëm në çdo kompjuter.</td><td><code>src/**</code>, <code>requirements.txt</code></td></tr>
+<tr><td><code>requests</code></td><td>Thirrjet HTTP: GET për metadata dhe faqet e Bankës Botërore, POST për pyetjet PxWeb, me kohë pritjeje (timeout).</td><td>E thjeshtë dhe e besueshme; pa timeout një server i ngecur do ta ndalonte pipeline-in përgjithmonë.</td><td><code>world_bank.py</code>, <code>pxweb.py</code></td></tr>
+<tr><td><code>pandas</code></td><td>I kthen përgjigjet e API-ve në tabela (DataFrame): riemërton, mapon kodet, lexon numrat, krahason totalet.</td><td>Mjet i njohur për tabela në memorie; të dhënat këtu janë të vogla (mijëra rreshta), s'ka nevojë për Spark.</td><td><code>src/transformation/*</code>, <code>src/gold/*</code></td></tr>
+<tr><td><code>pyarrow</code> / Parquet</td><td>E ruan çdo tabelë Silver si skedar kompakt me tipe, pranë kopjes në SQL.</td><td>Parquet i ruan tipet (data, numra) ndryshe nga CSV; mund të lexohet pa databazë.</td><td><code>common.save_silver</code></td></tr>
+<tr><td>SQL Server 2022</td><td>Depoja e të dhënave: skemat bronze, silver, gold, audit dhe report; kufizimet (constraints) e refuzojnë të dhënën e gabuar.</td><td>Falas (Developer), punon lokalisht, lidhet natyrshëm me Power BI.</td><td><code>sql/01-06</code></td></tr>
+<tr><td><code>SQLAlchemy</code> + <code>pyodbc</code> + ODBC Driver 18</td><td>Lidhja, transaksionet (<code>engine.begin()</code>), parametrat me emër (<code>:emri</code>), <code>MERGE</code> me bashkësi.</td><td>Parametrat me emër e ndalojnë SQL injection; <code>engine.begin()</code> e bën çdo shkrim "të gjitha ose asgjë".</td><td><code>connection.py</code>, <code>audit.py</code>, <code>run_gold_*.py</code></td></tr>
+<tr><td><code>python-dotenv</code></td><td>I lexon emrin e serverit dhe të databazës nga <code>.env</code>, që nuk shkon kurrë në Git.</td><td>Cilësimet e kompjuterit ndahen nga kodi.</td><td><code>config/settings.py</code></td></tr>
+<tr><td><code>sqlcmd</code> / SSMS</td><td>I ekzekuton skriptet SQL të numëruara dhe skedarët e kontrollit (vetëm lexim).</td><td><code>sqlcmd</code> i ekzekuton nga terminali, SSMS për të shikuar.</td><td><code>sql/**</code></td></tr>
+<tr><td><code>pytest</code></td><td>30 teste me përgjigje të rreme të API-ve: pa internet, pa databazë.</td><td>Testet që s'kanë nevojë për asgjë të jashtme ekzekutohen kudo, në pak sekonda.</td><td><code>tests/*</code>, <code>pytest.ini</code></td></tr>
+<tr><td>Pyright</td><td>Kontroll statik i tipeve në editor dhe në terminal.</td><td>Gabimet si <code>"Succeded"</code> në vend të <code>"Succeeded"</code> kapen para se t'i kapë databaza.</td><td><code>pyrightconfig.json</code></td></tr>
+<tr><td>Power BI Desktop (PBIP)</td><td>Modeli semantik (TMDL) me emra shqip dhe masa DAX, faqet e raportit (PBIR JSON), harta me Shape map.</td><td>Formati PBIP është tekst, ndaj Git sheh çdo ndryshim në masë apo vizual.</td><td><code>powerbi/**</code></td></tr>
+<tr><td>geoBoundaries (TopoJSON)</td><td>Kufijtë e 38 komunave për hartën.</td><td>Hartat e integruara të Power BI nuk i njohin me siguri komunat e Kosovës; me forma të mia, lidhja bëhet me kod.</td><td><code>config/geo/</code>, <code>municipality_map.py</code></td></tr>
+<tr><td>Git + GitHub</td><td>Commit-e të vogla për çdo fazë; të dhënat, log-et dhe sekretet përjashtohen me <code>.gitignore</code>.</td><td>Historia tregon si u ndërtua projekti hap pas hapi.</td><td><code>.gitignore</code></td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="ekzekutimi"><div class="wrap">
+<h2>Një ekzekutim i plotë është pesë hapa me radhë fikse</h2>
+<p><code>run_all.py</code> i thërret këta hapa njëri pas tjetrit. Shkarkimet nuk e ndalojnë ekzekutimin: nëse një burim nuk përgjigjet, Silver përdor skedarin Bronze më të ri që e ka. Hapat Silver dhe Gold ndalojnë me gabim, kështu që nuk mbetet kurrë një Gold gjysmë i ngarkuar.</p>
+<div class="steps">
+<div><b>1. Bronze</b><p>Mbledhësit i thërrasin API-të dhe e ruajnë çdo përgjigje si <code>data/bronze/&lt;burimi&gt;/&lt;ID&gt;_&lt;koha UTC&gt;.json</code>.</p></div>
+<div><b>2. Silver</b><p>Transformimet e lexojnë Bronze-in më të ri, ndërtojnë një rresht për çdo vëzhgim, kontrollojnë, shkruajnë Parquet dhe e zëvendësojnë tabelën <code>silver.*</code>.</p></div>
+<div><b>3. Dimensionet Gold</b><p>Listat e referencave dhe kalendari kontrollohen dhe bashkohen me <code>MERGE</code> në <code>gold.Dim*</code>; çelësat nuk ndryshojnë kurrë.</p></div>
+<div><b>4. Faktet Gold</b><p>Një <code>MERGE</code> me bashkësi për çdo tabelë faktesh e lidh Silver-in me dimensionet brenda SQL Server.</p></div>
+<div><b>5. Power BI</b><p>Refresh në Power BI i lexon pamjet <code>report.*</code> përmes dy parametrave.</p></div>
+</div>
+<div class="codebox"><div class="codebar"><span>PowerShell, nga rrënja e projektit me <code>(.venv)</code> aktiv</span><button class="copy" type="button">Kopjo</button></div>
+<pre><code>python -m src.pipeline.run_all                  # shkarko, pastaj ndërto Silver dhe Gold
+python -m src.pipeline.run_all --skip-download  # pa internet: rindërto nga skedarët Bronze
+python -m pytest                                # 30 teste, rreth 3 sekonda
+python -m src.gold.municipality_map             # vetëm kur ndryshon harta</code></pre></div>
+<h3>Kodi i plotë i run_all.py, rresht për rresht</h3>
+<div class="codebox"><div class="codebar"><span>src/pipeline/run_all.py (pa docstring)</span><button class="copy" type="button">Kopjo</button></div>
+<pre><code>DOWNLOADS: list[tuple[str, Callable[[], object]]] = [
+    ("Bronze: World Bank", world_bank.run),
+    ("Bronze: ASK popullsia", ask_population.run),
+    ("Bronze: ASK tregu i punes", ask_employment.run),
+    ("Bronze: ASK cmimet", ask_economy.run),
+]
+
+BUILD: list[tuple[str, Callable[[], None]]] = [
+    ("Silver: popullsia", run_population.run),
+    ("Silver: ekonomia (World Bank + IHCK)", run_economy.run),
+    ("Silver: tregu i punes", run_employment.run),
+    ("Gold: dimensionet", run_gold_dimensions.run),
+    ("Gold: faktet", run_gold_facts.run),
+]
+
+def main(skip_download: bool = False) -> None:
+    started = time.perf_counter()
+    steps = BUILD if skip_download else DOWNLOADS + BUILD
+    for number, (name, step) in enumerate(steps, start=1):
+        logger.info("=== [%s/%s] %s", number, len(steps), name)
+        step()
+    logger.info("=== Pipeline perfundoi ne %.1f sekonda", time.perf_counter() - started)</code></pre></div>
+<ol class="lines">
+<li><code>DOWNLOADS</code> dhe <code>BUILD</code> janë lista me çifte (emri, funksioni). Funksionet nuk thirren këtu, vetëm ruhen: <code>world_bank.run</code> pa kllapa është vetë funksioni.</li>
+<li><code>Callable[[], object]</code> i tregon Pyright-it se secili element është funksion pa argumente.</li>
+<li><code>steps = BUILD if skip_download else DOWNLOADS + BUILD</code>: me <code>--skip-download</code> anashkalohen shkarkimet; përndryshe dy listat bashkohen.</li>
+<li><code>enumerate(..., start=1)</code> jep numrin e hapit për log-un: <code>=== [3/9] Silver: popullsia</code>.</li>
+<li><code>step()</code> e ekzekuton hapin. Nëse një hap Silver/Gold hedh gabim, cikli ndalet, ndaj hapat e mëvonshëm nuk punojnë me të dhëna gjysmake.</li>
+<li><code>time.perf_counter()</code> mat kohën; një ekzekutim i plotë me shkarkime zgjat rreth një minutë.</li>
+</ol>
+<p class="note">Pse tri shtresa e jo një skript: Bronze të lejon ta rindërtosh Silver-in pa shkarkuar sërish; kur një numër duket gabim, e kontrollon Bronze (a e dërgoi burimi?), pastaj Silver (a e pastruam gabim?), pastaj Gold. Secila shtresë ka një punë, prandaj çdo skedar mbetet i vogël dhe i testueshëm.</p>
+</div></section>
+
+<section class="band" id="numri"><div class="wrap">
+<h2>Udhëtimi i një numri: si arrin 1.602.515 në kartën e raportit</h2>
+<p>Mënyra më e mirë për ta kuptuar projektin është ta ndjekësh një numër të vetëm, popullsinë e Kosovës 2024 me vlerësime, nga serveri i ASK-së deri te karta në Power BI. Çdo hap tregon skedarin që e bën.</p>
+<div class="path">
+<b>1</b><p><code>config/sources.py</code> thotë se POP-04 është tabela <code>Census population/1_Demographic_Characteristics/tab04census.px</code> në API-në shqip <code>/api/v1/sq/ASKdata</code>.</p>
+<b>2</b><p><code>src/ingestion/pxweb.py</code> bën GET në URL-në e tabelës dhe merr metadata: 3 variabla (<code>Gjinia</code>, <code>Viti</code>, <code>Grupmosha</code>) me listat e kodeve. <code>build_full_query()</code> i zgjedh të gjitha vlerat dhe <code>post_query()</code> e dërgon pyetjen me POST.</p>
+<b>3</b><p><code>src/ingestion/ask_tables.py</code> e ruan përgjigjen bashkë me metadata përmes <code>save_bronze_json()</code>: <code>data/bronze/ask/POP_04_20261220T…Z.json</code>. Në atë skedar, numri shfaqet si tekst <code>"1602515"</code> në rreshtin me kodet <code>["0","0","0"]</code> (gjinia Gjithsej, KOSOVA, grupmosha Gjithsej).</p>
+<b>4</b><p><code>src/pipeline/run_population.py</code> e gjen skedarin më të ri me <code>latest_bronze_file()</code> dhe e thërret <code>transform_pop04()</code> në <code>src/transformation/population.py</code>.</p>
+<b>5</b><p><code>pxweb_to_dataframe()</code> e kthen rreshtin në kolona <code>Viti_code = "0"</code>, <code>Viti_label = "Kosova"</code> (po, ASK e quajti variablën e komunës "Viti"), <code>value_text = "1602515"</code>. <code>parse_count()</code> e bën numër të plotë; <code>year_from_title()</code> e lexon 2024 nga titulli. Rreshti merr <code>register_id = "POP-04"</code>.</p>
+<b>6</b><p><code>src/validation/population_checks.py</code> i mbledh 38 komunat dhe i krahason me këtë rresht KOSOVA. Pastaj <code>load_silver_table()</code> e shkruan në <code>silver.AskPopulation</code> dhe <code>save_silver()</code> në Parquet.</p>
+<b>7</b><p><code>src/pipeline/run_gold_facts.py</code> e lidh rreshtin me dimensionet brenda SQL Server: kodi ASK "0" i komunës → <code>gold.DimMunicipality</code> me <code>MunicipalityCode = 'KOS'</code> dhe <code>IsKosovoTotal = 1</code>; viti → <code>gold.DimPeriod</code> 2024; burimi → <code>gold.DimSource</code> POP-04. <code>MERGE</code> e shkruan në <code>gold.FactPopulation</code> me <code>ObservationType = 'CensusWithEstimates'</code> dhe <code>IsEstimate = 1</code>.</p>
+<b>8</b><p><code>sql/06_create_views.sql</code>: pamja <code>report.FactPopulation</code> e shfaq rreshtin pa kolonat teknike dhe me etiketën shqip "Regjistrim me vlerësime".</p>
+<b>9</b><p>Power BI e importon pamjen si tabelën <b>Popullsia</b>. Masa <code>[Popullsia 2024]</code> = <code>[Popullsia]</code> me filtrin burimi POP-04 dhe viti 2024. Meqë karta nuk filtron gjininë, moshën as komunën, masa e merr rreshtin Gjithsej/KOSOVA të ASK-së, nuk i mbledh komunat. Rezultati: <b>1.602.515</b>.</p>
+</div>
+<p class="note">Po të mblidheshin komunat në vend të rreshtit të ASK-së, rezultati do ishte i njëjtë sot, por për POP-04 meshkujt sipas moshës nuk mbylleshin deri në dhjetor 2026 (ASK i korrigjoi 18 qeliza). Rregulli i projektit: totalet vijnë nga rreshti i ASK-së, nuk llogariten nga ne.</p>
+</div></section>
+
+<section class="band" id="konfigurimi"><div class="wrap">
+<h2>Konfigurimi mban atë që kodi duhet ta dijë, por që nuk është logjikë</h2>
+<p>Listat që ndryshojnë (cilat dataset-e, cilat kode, cilat emra) jetojnë në <code>config/</code> dhe <code>docs/</code>, kështu që e ndryshon një listë pa e prekur kodin që e përdor.</p>
+<div class="files">
+<div class="file"><h4>config/settings.py</h4><p>E gjen rrënjën e projektit nga shtegu i vet (<code>Path(__file__).resolve().parent.parent</code>), e lexon <code>.env</code>, dhe ndalon me mesazh të qartë nëse mungon <code>DB_SERVER</code>, <code>DB_NAME</code> ose <code>DB_DRIVER</code> (funksioni <code>_required()</code>, parimi "dështo herët"). I përcakton një herë <code>DATA_DIR</code>, <code>BRONZE_DIR</code>, <code>SILVER_DIR</code>, <code>LOG_DIR</code> për çdo modul.</p><p class="tech">python-dotenv, pathlib · e përdor çdo modul</p></div>
+<div class="file"><h4>config/sources.py</h4><p>Çka shkarkohet: <code>WORLD_BANK_INDICATORS</code> (kodi → id e regjistrit, emri dhe njësia shqip), <code>ASK_API_BASE_URL</code> (gjithmonë API-ja shqip <code>/sq/</code>), <code>ASK_TABLES</code> (id e regjistrit → shtegu i tabelës) dhe <code>ASK_INDICATORS</code> (kodi i pozitës në ASK → kodi ynë + etiketa e saktë që ASK duhet ta dërgojë).</p><p class="tech">e lexojnë mbledhësit, transformimet dhe kontrollet Gold</p></div>
+<div class="file"><h4>config/municipalities.csv</h4><p>39 rreshta: Kosova + 38 komuna. Kodi ynë i qëndrueshëm (<code>PRI</code>), emri zyrtar sipas Ligjit 03/L-041, kodi i pozitës në ASK, çdo drejtshkrim që përdor ASK (<code>Pristina|Prishtinë</code>), flamujt për totalin e Kosovës dhe 4 komunat veriore, dhe <code>map_name</code>: emri i formës në skedarin e hartës (p.sh. GLL = "Municipality of Drenas"). I vetmi vend ku pozitat e ASK-së dhe emrat e hartës lidhen me kodet tona.</p><p class="tech">src/gold/municipalities.py → gold.DimMunicipality; municipality_map.py → harta</p></div>
+<div class="file"><h4>config/sexes.csv, config/age_groups.csv</h4><p>3 gjini (T/M/F) dhe 19 grupmosha (TOTAL, 00-04 … 85+) me kodet e ASK-së, <code>is_total</code>, <code>sort_order</code> (që Power BI ta vendosë 5-9 para 10-14) dhe <code>age_from</code>/<code>age_to</code> (<code>age_to</code> bosh = 85+ i hapur).</p><p class="tech">src/gold/demographics.py</p></div>
+<div class="file"><h4>config/indicators.csv</h4><p>17 gjëra që i masim: kodi ynë (<code>POP_COUNT</code>, <code>GDP_USD</code>, <code>LFS_UNEMPLOYMENT_15_64</code>, <code>HICP_YOY_PCT</code> …), emri shqip, fusha, kodi i njësisë (Persons/USD/Percent/Index) dhe njësia shqip, kodi i burimit, <code>is_additive</code> (0 = mos mblidh kurrë), numri i decimaleve dhe renditja.</p><p class="tech">src/gold/indicators.py → gold.DimIndicator</p></div>
+<div class="file"><h4>config/geo/geoBoundaries-XKX-ADM2.topojson</h4><p>Kufijtë origjinalë të 38 komunave (geoBoundaries, nga OpenStreetMap, CC BY-SA 2.0), të shkarkuar një herë dhe të pandryshuar.</p><p class="tech">src/gold/municipality_map.py</p></div>
+<div class="file"><h4>docs/regjistri_i_burimeve.csv</h4><p>Regjistri i burimeve: 34 dataset-e të hulumtuara në shqip me titull, botues, URL, frekuencë, njësi, metodologji dhe kushte ripërdorimi. Lexohet me <code>utf-8-sig</code> sepse skedari fillon me BOM.</p><p class="tech">src/gold/source_register.py → gold.DimSource</p></div>
+<div class="file"><h4>.env, .env.example, .gitignore</h4><p><code>.env</code> mban emrin e serverit të këtij kompjuteri dhe nuk shkon kurrë në Git; <code>.env.example</code> është shablloni. <code>.gitignore</code> përjashton <code>.venv</code>, të dhënat, log-et, <code>.env</code> dhe të dhënat e ruajtura të Power BI (<code>cache.abf</code>).</p><p class="tech">higjiena e Git-it</p></div>
+<div class="file"><h4>requirements.txt, pyrightconfig.json, pytest.ini</h4><p>Versionet e sakta të paketave (pandas 3.1.1, SQLAlchemy 2.1.8 …) për ta rindërtuar mjedisin; Pyright i drejtuar te <code>.venv</code> në modalitetin standard; pytest kërkon në <code>tests/</code> me rrënjën e projektit në shtegun e importeve.</p><p class="tech">pip, Pyright, pytest</p></div>
+</div>
+</div></section>
+
+<section class="band" id="bronze"><div class="wrap">
+<h2>Bronze e ruan çdo përgjigje ashtu siç e dërgoi burimi</h2>
+<p>Mbledhësit vetëm shkarkojnë dhe ruajnë, nuk ndryshojnë asgjë. Secili shkruan një rresht në <code>audit.PipelineRun</code>, dhe një dataset që dështon nuk i ndalon të tjerët.</p>
+<div class="files">
+<div class="file"><h4>src/ingestion/world_bank.py</h4><p><code>fetch_indicator()</code> e pyet API-në v2 të Bankës Botërore për një tregues, faqe pas faqeje (<code>PER_PAGE = 1000</code>, me ndalesë sigurie <code>MAX_PAGES = 50</code>), dhe hedh <code>WorldBankAPIError</code> kur API kthen gabim brenda një përgjigjeje HTTP 200 (Banka Botërore e bën këtë). <code>run()</code> kalon nëpër <code>WORLD_BANK_INDICATORS</code>, një rresht auditimi për secilin.</p><p class="tech">requests · audit · file_utils</p></div>
+<div class="file"><h4>src/ingestion/pxweb.py</h4><p>Klient i përgjithshëm për PxWeb, sistemin që e përdor ASK dhe zyrat nordike të statistikave: <code>table_url()</code> e kodon shtegun për URL, <code>get_metadata()</code> i lexon variablat dhe etiketat, <code>build_full_query()</code> i zgjedh të gjitha vlerat, <code>count_cells()</code> e llogarit madhësinë, <code>post_query()</code> pret një sekondë (kufiri i kërkesave) dhe dërgon POST. Nuk di asgjë për Kosovën, ndaj ripërdoret për çdo tabelë PxWeb.</p><p class="tech">requests, json, math</p></div>
+<div class="file"><h4>src/ingestion/ask_tables.py</h4><p><code>fetch_table(register_id)</code> = metadata + pyetja e plotë + përgjigja, të ruajtura bashkë me detajet e kërkesës. <code>collect(pipeline_name, ids)</code> e shkarkon një listë tabelash me nga një rresht auditimi; një gabim regjistrohet si "Failed" dhe vazhdohet me tabelën tjetër.</p><p class="tech">pxweb · audit · file_utils</p></div>
+<div class="file"><h4>ask_population.py, ask_employment.py, ask_economy.py</h4><p>Tre mbledhës të vegjël që vetëm i emërtojnë tabelat e tyre (POP-01 + POP-04, EMP-01, ECO-01) dhe e thërrasin <code>collect()</code>. Një dataset i ri ASK zakonisht kërkon vetëm një rresht këtu.</p><p class="tech">ask_tables</p></div>
+<div class="file"><h4>src/utils/file_utils.py</h4><p><code>bronze_file_prefix()</code> është i vetmi rregull i emrave të skedarëve (<code>POP-01 → POP_01</code>, <code>NY.GDP.MKTP.CD → NY_GDP_MKTP_CD</code>), i përbashkët për ruajtjen dhe leximin, që të mos ndahen kurrë. <code>save_bronze_json()</code> shton kohën UTC që asgjë të mos mbishkruhet. <code>utc_now_iso()</code> jep kohë ISO 8601.</p><p class="tech">json, datetime, pathlib</p></div>
+<div class="file"><h4>src/utils/logger.py</h4><p><code>get_logger(__name__)</code>: një logger për çdo modul që e shkruan të njëjtin rresht në terminal dhe në <code>logs/pipeline.log</code> (UTF-8), me kohë, nivel dhe modul.</p><p class="tech">logging</p></div>
+</div>
+<h3>Si e pyet projekti ASK-në: pyetja e plotë PxWeb</h3>
+<div class="codebox"><div class="codebar"><span>src/ingestion/pxweb.py</span><button class="copy" type="button">Kopjo</button></div>
+<pre><code>def build_full_query(metadata: dict) -> dict:
+    return {
+        "query": [
+            {"code": variable["code"], "selection": {"filter": "item", "values": variable["values"]}}
+            for variable in metadata["variables"]
+        ],
+        "response": {"format": "json"},
+    }
+
+def post_query(url: str, query: dict) -> dict:
+    time.sleep(PAUSE_SECONDS)
+    response = requests.post(url, json=query, timeout=TIMEOUT_SECONDS)
+    response.raise_for_status()
+    data = _read_json(response)
+    if not isinstance(data, dict) or "data" not in data:
+        raise PxWebError(f"Asnje 'data' ne pergjigjen nga {url}")
+    return data</code></pre></div>
+<ol class="lines">
+<li>Metadata e PxWeb ka një listë <code>variables</code>; secila ka <code>code</code> (p.sh. <code>Gjinia</code>) dhe <code>values</code> (kodet <code>"0"</code>, <code>"1"</code>, <code>"2"</code>).</li>
+<li>Për secilën variabël ndërtohet një filtër <code>"item"</code> me të gjitha vlerat: kjo do të thotë "më jep çdo kombinim".</li>
+<li><code>"response": {"format": "json"}</code> kërkon JSON në vend të formatit PX.</li>
+<li><code>time.sleep(PAUSE_SECONDS)</code>: serverët PxWeb kufizojnë sa kërkesa pranojnë në sekondë.</li>
+<li><code>timeout=TIMEOUT_SECONDS</code>: pa këtë, një server që nuk përgjigjet e ndal programin përgjithmonë.</li>
+<li><code>raise_for_status()</code> e kthen një HTTP 404/500 në gabim Python; <code>_read_json()</code> e dekodon me <code>utf-8-sig</code> (disa përgjigje fillojnë me BOM).</li>
+<li>Kontrolli i fundit sigurohet që përgjigja ka vërtet <code>data</code>; ndryshe gabimi tregon URL-në.</li>
+</ol>
+</div></section>
+
+<section class="band" id="silver"><div class="wrap">
+<h2>Silver i kthen kodet në rreshta të kontrolluar dhe me tipe</h2>
+<p>Çdo tabelë Silver rindërtohet nga Bronze në çdo ekzekutim (rifreskim i plotë, <code>if_exists="replace"</code>), kështu që një rregull i rregulluar e rregullon gjithë historinë njëherësh.</p>
+<div class="files">
+<div class="file"><h4>src/transformation/common.py</h4><p><code>latest_bronze_file()</code> e gjen skedarin më të ri sipas emrit (koha UTC në emër renditet si tekst); <code>read_json()</code>; <code>pxweb_to_dataframe()</code> i kthen rreshtat me kode të PxWeb në kolona <code>&lt;Var&gt;_code</code> + <code>&lt;Var&gt;_label</code> + <code>value_text</code>; <code>parse_number()</code> lexon numrat dhe shenjat e njohura të mungesës; <code>map_ask_codes()</code> i mapon kodet e ASK-së në tonat vetëm kur etiketa përputhet; <code>save_silver()</code> shkruan Parquet; <code>to_naive_utc()</code> refuzon kohët e pavlefshme.</p><p class="tech">pandas, pyarrow</p></div>
+<div class="file"><h4>src/transformation/population.py</h4><p>POP-01 dhe POP-04 → <code>silver.AskPopulation</code> (6.669 rreshta). Fjalorët <code>POP01_COLUMN_NAMES</code>/<code>POP04_COLUMN_NAMES</code> dështojnë me zë nëse ASK e riemërton një variabël; <code>parse_count()</code> e kthen "." të ASK-së në NULL dhe çdo shenjë tjetër në gabim; <code>year_from_title()</code> e lexon vitin nga titulli i POP-04 sepse ajo tabelë s'ka variabël viti; <code>SILVER_DTYPES</code> i jep SQL Server-it tipet NVARCHAR.</p><p class="tech">pandas, regex</p></div>
+<div class="file"><h4>src/transformation/employment.py</h4><p>EMP-01 → <code>silver.AskLabourMarket</code> (351 rreshta). Kodet e gjinisë përkthehen në tonat me <code>EMP01_SEX_CODES</code> (kodet e EMP-01 ndryshojnë nga ato të POP-01, dhe " Femra" ka hapësirë para), treguesit vijnë nga <code>ASK_INDICATORS</code>, të dy me kontroll etiketash.</p><p class="tech">pandas · common</p></div>
+<div class="file"><h4>src/transformation/prices.py</h4><p>ECO-01 → <code>silver.AskPrices</code> (897 rreshta). Normalizon "2007M1" në muajin 01, e ndan indeksin në dy tregues (2015=100 dhe 2025=100), dhe <code>check_hicp_rebase()</code> e dëshmon ndryshimin e bazës me ndryshimet mujore të vetë ASK-së.</p><p class="tech">pandas · common</p></div>
+<div class="file"><h4>src/transformation/economy.py</h4><p>Faqet e Bankës Botërore → <code>silver.WorldBankIndicator</code> (78 rreshta), duke shtuar emrin dhe njësinë shqip nga <code>sources.py</code>; vitet pa vlerë mbeten NULL (26 vite të kërkuara, 8–9 pa vlerë).</p><p class="tech">pandas</p></div>
+<div class="file"><h4>src/validation/population_checks.py</h4><p><code>municipalities_vs_kosovo_total()</code> i mbledh 38 komunat dhe i krahason me rreshtin KOSOVA të ASK-së për çdo tabelë, vit, gjini dhe grupmoshë; kthen vetëm dallimet. Dallimet regjistrohen si paralajmërim, numrat e ASK-së mbeten.</p><p class="tech">pandas groupby / merge</p></div>
+<div class="file"><h4>src/database/silver_loader.py</h4><p><code>load_silver_table()</code>: <code>df.to_sql(..., schema="silver", if_exists="replace")</code> me tipe NVARCHAR që shkronjat ë dhe ç të ruhen saktë.</p><p class="tech">pandas + SQLAlchemy</p></div>
+</div>
+<h3>Kontrolli i etiketave që mbron çdo kod të ASK-së</h3>
+<p>ASK i identifikon vlerat sipas pozitës në një listë. Nëse ASK e rirendit ndonjëherë listën, pozita 1 mund të nënkuptojë diçka tjetër, dhe pa kontroll do t'i ngarkonim femrat si meshkuj pa e vënë re. Ky funksion e pranon një kod vetëm kur vjen me etiketën e pritur:</p>
+<div class="codebox"><div class="codebar"><span>src/transformation/common.py (e shkurtuar)</span><button class="copy" type="button">Kopjo</button></div>
+<pre><code>def map_ask_codes(register_id, codes, labels, mapping):
+    problems = []
+    for code, label in sorted(set(zip(codes, labels.str.strip()))):
+        expected = mapping.get(code)
+        if expected is None:
+            problems.append(f"ASK code {code} ('{label}') is not in the mapping")
+        elif expected[1] != label:
+            problems.append(f"ASK code {code} is '{label}', expected '{expected[1]}'")
+    if problems:
+        raise ValueError(f"{register_id}: ASK codes don't match the mapping:\n" + "\n".join(problems))
+    return codes.map(lambda code: mapping[code][0])</code></pre></div>
+<ol class="lines">
+<li><code>zip(codes, labels.str.strip())</code> i çiftëzon kodin me etiketën; <code>strip()</code> e heq hapësirën e " Femra".</li>
+<li><code>set(...)</code> i mban çiftet unike (351 rreshta, por vetëm 3 çifte gjinie), <code>sorted</code> e bën mesazhin e gabimit të qëndrueshëm.</li>
+<li><code>mapping</code> ka formën <code>{"1": ("F", "Femra")}</code>: kodi ynë dhe etiketa që pritet.</li>
+<li>Çdo problem mblidhet në listë, që një ekzekutim të tregojë të gjitha problemet njëherësh e jo vetëm të parin.</li>
+<li>Vetëm nëse çdo gjë përputhet, kthehen kodet tona me <code>codes.map(...)</code>.</li>
+</ol>
+<h3>Ndryshimi i fshehtë i bazës së indeksit të çmimeve</h3>
+<p>ASK e kaloi IHÇK-në në bazën 2025=100 nga prilli 2026, por etiketa ende thotë 2015=100. Kodi e zbulon dhe e dëshmon:</p>
+<div class="codebox"><div class="codebar"><span>src/transformation/prices.py, check_hicp_rebase (pjesa kryesore)</span><button class="copy" type="button">Kopjo</button></div>
+<pre><code>implied = (index / index.shift(1) - 1) * 100       # ndryshimi mujor i llogaritur nga indeksi
+gap = (implied - mom_pct).abs()                    # krahasuar me ndryshimin mujor të ASK-së
+breaks = sorted(gap[gap > REBASE_GAP_PP].index)    # > 10 pp = ndryshim baze
+if breaks != [HICP_REBASE_MONTH]:
+    raise ValueError(f"ECO-01: expected one index base change at {HICP_REBASE_MONTH}, found {breaks}")
+expected_new = previous * (1 + mom_pct[HICP_REBASE_MONTH] / 100) / base_year.mean() * 100
+if abs(expected_new - index[HICP_REBASE_MONTH]) > MAX_REBASE_GAP:
+    raise ValueError(...)</code></pre></div>
+<ol class="lines">
+<li><code>index.shift(1)</code> e zhvendos serinë një muaj; raporti minus 1 jep ndryshimin mujor që del nga vetë indeksi.</li>
+<li>Kur indeksi kalon nga ~142 në ~107 brenda një muaji, kurse ASK thotë +1,1 %, dallimi është mbi 10 pikë përqindjeje: ky është ndryshimi i bazës.</li>
+<li>Ndryshimi duhet të jetë saktësisht një herë dhe saktësisht në <code>2026M04</code>; çdo gjë tjetër ndal ngarkimin.</li>
+<li>Prova: 142,6 × 1,011 / 135,13 × 100 = 106,7, kurse ASK publikoi 106,6. Brenda tolerancës 0,3, pra baza e re është vërtet 2025=100.</li>
+<li>Dallimet e vogla (0,5–10 pp, si 2025M04) nuk e ndalin ngarkimin: kthehen si paralajmërime dhe numrat e ASK-së mbeten.</li>
+</ol>
+</div></section>
+
+<section class="band" id="gold"><div class="wrap">
+<h2>Gold është një skemë yll me çelësa që nuk ndryshojnë kurrë</h2>
+<p>Faktet mbajnë numra dhe çelësa; dimensionet i përshkruajnë. Çelësat surrogatë (<code>INT IDENTITY</code>) përdoren për lidhje, kodet tona janë <code>UNIQUE</code> dhe përdoren për përputhje. Gold ngarkohet me <code>MERGE</code> dhe nuk zëvendësohet kurrë, sepse një tabelë e zëvendësuar do të jepte çelësa të rinj dhe do t'i prishte faktet.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Tabela</th><th>Rreshta</th><th>Ndërtohet nga</th><th>Shënime</th></tr></thead>
+<tbody>
+<tr><td>gold.DimMunicipality</td><td>39</td><td>municipalities.csv</td><td>Rreshti i Kosovës me <code>IsKosovoTotal</code>; 4 veriore me <code>IsNorthern</code>; indeks unik i filtruar në <code>AskCode</code></td></tr>
+<tr><td>gold.DimSex / DimAgeGroup</td><td>3 / 19</td><td>sexes.csv, age_groups.csv</td><td>Rreshtat total me flamur, <code>SortOrder</code>, CHECK AgeFrom ≤ AgeTo</td></tr>
+<tr><td>gold.DimPeriod</td><td>527</td><td>kalendar i gjeneruar 2000–2030</td><td>31 vite + 124 tremujorë + 372 muaj; CHECK në <code>PeriodType</code></td></tr>
+<tr><td>gold.DimSource</td><td>34</td><td>regjistri i burimeve</td><td>Titujt, botuesi, linqet, metodologjia</td></tr>
+<tr><td>gold.DimIndicator</td><td>17</td><td>indicators.csv</td><td>Njësia dhe <code>IsAdditive</code></td></tr>
+<tr><td>gold.FactPopulation</td><td>6.669</td><td>silver.AskPopulation</td><td>PK në 6 çelësa, <code>IsEstimate</code>, <code>ObservationType</code>, 228 NULL (veriu 2011)</td></tr>
+<tr><td>gold.FactEconomy</td><td>975</td><td>Banka Botërore + çmimet e ASK-së</td><td>BPV vjetore (78) dhe IHÇK mujor (897); Value FLOAT</td></tr>
+<tr><td>gold.FactLabourMarket</td><td>351</td><td>silver.AskLabourMarket</td><td>Përqindje 0–100 sipas gjinisë, 2012–2024</td></tr>
+</tbody></table></div>
+<div class="files">
+<div class="file"><h4>src/gold/municipalities.py</h4><p><code>load_reference()</code> e lexon dhe e kontrollon CSV-në (39 rreshta, kode unike, saktësisht një total, 4 veriore); <code>check_ask_labels()</code> kontrollon që çdo kod ASK në Silver vjen me një emër që e njohim, ndaj ndalet nëse ASK e rirendit listën.</p><p class="tech">pandas</p></div>
+<div class="file"><h4>src/gold/demographics.py</h4><p><code>load_sex_reference()</code>, <code>load_age_group_reference()</code>: kode unike, saktësisht një rresht total, grupmoshat pa boshllëqe e mbivendosje (0–4, 5–9 …) dhe vetëm e fundit e hapur (85+); <code>check_ask_labels()</code> e përgjithshme.</p><p class="tech">pandas</p></div>
+<div class="file"><h4>src/gold/periods.py</h4><p><code>build_periods()</code> e gjeneron çdo vit, tremujor dhe muaj me datë fillimi/mbarimi (vitet e brishta nga <code>calendar.monthrange</code>), emër shqip ("Maj 2024", "2024 T1") dhe <code>SortOrder</code> kronologjik; <code>check_periods()</code> kontrollon që muajt e mbulojnë çdo vit ditë për ditë; <code>check_years_covered()</code> që çdo vit i Silver ekziston.</p><p class="tech">calendar, datetime, pandas</p></div>
+<div class="file"><h4>src/gold/source_register.py</h4><p><code>load_register()</code>: 13 kolona përshkruese, qelizat që nuk janë URL ("Nuk ka version në shqip") bëhen NULL, gjatësitë kontrollohen kundrejt SQL; <code>check_silver_sources()</code>: çdo burim në Silver duhet të jetë në regjistër.</p><p class="tech">pandas, re</p></div>
+<div class="file"><h4>src/gold/indicators.py</h4><p><code>load_indicator_reference()</code>: vetëm njësi të njohura (<code>ALLOWED_UNITS</code>), përqindjet kurrë të mbledhshme, kodet ≤ 30 shkronja; <code>check_world_bank_config()</code>: emrat shqip identikë me <code>sources.py</code>; <code>check_silver_indicators()</code>.</p><p class="tech">pandas</p></div>
+<div class="file"><h4>src/pipeline/run_gold_dimensions.py</h4><p>Një <code>MERGE</code> për çdo dimension brenda një transaksioni, nga një rresht auditimi. Fut rreshtat e rinj, përditëson ata që ndryshuan, nuk fshin kurrë. Parametrat kalojnë me <code>CAST</code> që SQL Server të mos i krahasojë si tip tjetër.</p><p class="tech">SQLAlchemy text() + parametra me emër</p></div>
+<div class="file"><h4>src/pipeline/run_gold_facts.py</h4><p>Para shkrimit: burime të njohura, etiketa ende të vlefshme, dhe rreshtat e lidhur = rreshtat Silver (një INNER JOIN i hedh pa zë rreshtat që s'gjejnë çift). Pastaj një <code>MERGE</code> për çdo tabelë faktesh; <code>OUTPUT $action</code> i numëron futjet dhe përditësimet. Lista <code>FACTS</code> mban tri ngarkimet.</p><p class="tech">SQL Server MERGE, SQLAlchemy</p></div>
+</div>
+<h3>Përditëso vetëm atë që ndryshoi, i sigurt me NULL</h3>
+<p><code>source.Population &lt;&gt; target.Population</code> është "e panjohur" kur njëra anë është NULL, kështu që një ndryshim nga NULL në numër nuk do të shihej. <code>EXCEPT</code> i trajton dy NULL si të barabartë, ndaj është testi i saktë "a ndryshoi diçka?". Prandaj ekzekutimi i dytë raporton 0 të futur, 0 të përditësuar:</p>
+<div class="codebox"><div class="codebar"><span>run_gold_facts.py, MERGE_POPULATION (e shkurtuar)</span><button class="copy" type="button">Kopjo</button></div>
+<pre><code>MERGE gold.FactPopulation AS target
+USING (/* Silver i lidhur me çdo dimension */) AS source
+ON  target.SourceKey = source.SourceKey AND target.PeriodKey = source.PeriodKey
+AND target.MunicipalityKey = source.MunicipalityKey AND target.SexKey = source.SexKey
+AND target.AgeGroupKey = source.AgeGroupKey AND target.IndicatorKey = source.IndicatorKey
+WHEN MATCHED AND EXISTS (SELECT source.Population, source.IsEstimate
+                         EXCEPT
+                         SELECT target.Population, target.IsEstimate)
+    THEN UPDATE SET Population = source.Population, IsEstimate = source.IsEstimate,
+                    UpdatedAtUtc = SYSUTCDATETIME()
+WHEN NOT MATCHED BY TARGET THEN INSERT (...) VALUES (...)
+OUTPUT $action;</code></pre></div>
+<ol class="lines">
+<li><code>USING</code> është një SELECT që e lidh <code>silver.AskPopulation</code> me çdo dimension përmes <code>AskCode</code>; puna bëhet brenda SQL Server, jo rresht për rresht në Python.</li>
+<li><code>ON</code> përdor gjashtë çelësat: kjo është "granulariteti" i tabelës, i njëjtë me çelësin primar.</li>
+<li><code>WHEN MATCHED AND EXISTS (... EXCEPT ...)</code>: përditëso vetëm nëse vlera ose flamuri ndryshoi.</li>
+<li><code>WHEN NOT MATCHED BY TARGET</code>: rresht i ri, fute. Nuk ka <code>WHEN NOT MATCHED BY SOURCE ... DELETE</code>: Gold nuk fshin kurrë.</li>
+<li><code>OUTPUT $action</code> kthen "INSERT" ose "UPDATE" për çdo rresht të prekur; Python i numëron dhe i shkruan në log dhe auditim.</li>
+</ol>
+</div></section>
+
+<section class="band" id="harta"><div class="wrap">
+<h2>Harta e komunave lidhet me kodet tona, jo me emrat</h2>
+<p>Hartat e integruara të Power BI (Bing) nuk i njohin me siguri emrat e komunave të Kosovës, sidomos ato të krijuara në 2008. Prandaj projekti përdor vizualin <b>Shape map</b> me formën e vet të kufijve, dhe e lidh secilën formë me kodin tonë të komunës.</p>
+<div class="steps">
+<div><b>1. Kufijtë</b><p><code>config/geo/geoBoundaries-XKX-ADM2.topojson</code>: 38 forma nga geoBoundaries (OpenStreetMap). Secila ka <code>shapeName</code>, p.sh. "Municipality of Pristina", "Municipality of Drenas".</p></div>
+<div><b>2. Lidhja</b><p>Kolona <code>map_name</code> në <code>municipalities.csv</code> i thotë secilit kod cila formë është e tij: <code>GLL → Drenas</code>, <code>MIV → North Mitrovica</code>, <code>MIJ → Mitrovica</code>.</p></div>
+<div><b>3. Kontrolli</b><p><code>check_map_names()</code>: çdo komunë ka saktësisht një formë, çdo formë përdoret, asnjë emër i dyfishtë.</p></div>
+<div><b>4. Harta e re</b><p><code>build_municipality_map()</code> i fshin vetitë e OSM-së dhe i lë vetëm <code>kodi</code> (PRI) dhe <code>komuna</code> (Prishtinë), pastaj e shkruan aty ku e lexon raporti.</p></div>
+<div><b>5. Power BI</b><p>Shape map: Location = <code>Komuna[Kodi i komunës]</code>, çelësi i hartës = <code>kodi</code>, ngjyra = masa e popullsisë ose e ndryshimit.</p></div>
+</div>
+<div class="codebox"><div class="codebar"><span>src/gold/municipality_map.py</span><button class="copy" type="button">Kopjo</button></div>
+<pre><code>def check_map_names(reference_names: dict[str, str], shape_names: list[str]) -> list[str]:
+    problems = []
+    duplicates = sorted({name for name in shape_names if shape_names.count(name) > 1})
+    if duplicates:
+        problems.append(f"map has duplicate shape names: {duplicates}")
+    missing = sorted(code for code, name in reference_names.items() if name not in shape_names)
+    if missing:
+        problems.append(f"no shape for municipality codes {missing}")
+    unused = sorted(set(shape_names) - set(reference_names.values()))
+    if unused:
+        problems.append(f"shapes not in municipalities.csv map_name: {unused}")
+    return problems
+
+# brenda build_municipality_map():
+(object_name, geometry_collection), = topology["objects"].items()  # pritet saktë një objekt
+for geometry in geometries:
+    row = by_map_name[geometry["properties"]["shapeName"]]
+    geometry["properties"] = {"kodi": row.municipality_code, "komuna": row.name_sq}
+topology["objects"] = {OUTPUT_OBJECT: geometry_collection}</code></pre></div>
+<ol class="lines">
+<li>Tri kontrolle, tri lloje gabimesh: dy forma me të njëjtin emër, një komunë pa formë, një formë pa komunë. Të gjitha raportohen bashkë.</li>
+<li><code>(object_name, geometry_collection), = ...items()</code>: presje pas kllapës do të thotë "duhet të ketë saktësisht një element"; nëse skedari ka dy objekte, Python ndalon me gabim.</li>
+<li>Vetitë e reja mbajnë vetëm kodin dhe emrin zyrtar; ID-të e OSM-së dhe emrat anglisht nuk i duhen raportit.</li>
+<li>Skedari i ri shkruhet në <code>powerbi/KosovoAnalytics.Report/StaticResources/RegisteredResources/komunat_e_kosoves.topojson</code>, i regjistruar te <code>report.json</code> si burim i tipit <code>ShapeMap</code>; një kopje e vetme, pa dublikata.</li>
+</ol>
+<p>Në Power BI, roli i ngjyrës në JSON quhet <code>Value</code> (në ekran: "Color saturation"). Harta e ndryshimit përdor tri ngjyra rreth zeros (e kuqe = rënie, e bardhë = 0, blu = rritje), dhe <code>nullColoringStrategy = 'noColor'</code>: 4 komunat veriore mbeten gri sepse në 2011 nuk u numëruan, jo të bardha si të ishin "0 %". Masa <code>[Emri i komunës]</code> e jep emrin zyrtar në tooltip, p.sh. "GRA · +73,2 % · Graçanicë".</p>
+<p class="note">Licenca: kufijtë janë © kontribuuesit e OpenStreetMap, CC BY-SA 2.0, përmes geoBoundaries. Atribuimi shfaqet në faqen e hartës dhe në README.</p>
+</div></section>
+
+<section class="band" id="sql"><div class="wrap">
+<h2>Skriptet SQL janë të numëruara, idempotente dhe të kontrolluara</h2>
+<p>Çdo skript kontrollon para se të krijojë (<code>IF OBJECT_ID(...) IS NULL</code>, <code>CREATE OR ALTER VIEW</code>), kështu që ekzekutimi i dyfishtë është i sigurt. Kolonat tekst janë <code>NVARCHAR</code> dhe tekstet <code>N'...'</code> që ë dhe ç të ruhen saktë. Skriptet ekzekutohen me radhë, para ngarkuesit Python.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Skripti</th><th>Krijon</th></tr></thead>
+<tbody>
+<tr><td>01_create_database.sql</td><td>Databazën <code>KosovoAnalytics</code></td></tr>
+<tr><td>02_create_schemas.sql</td><td>Skemat bronze, silver, gold, audit</td></tr>
+<tr><td>03_create_audit.sql</td><td><code>audit.PipelineRun</code> me CHECK në Running / Succeeded / Failed</td></tr>
+<tr><td>04_create_dimensions.sql</td><td>Gjashtë dimensione, kode natyrore UNIQUE, indekse unike të filtruara në <code>AskCode</code> (<code>WHERE AskCode IS NOT NULL</code>), kufizime CHECK</td></tr>
+<tr><td>05_create_facts.sql</td><td>Tri fakte: çelësi primar = granulariteti (pa ngarkime të dyfishta), FOREIGN KEY drejt çdo dimensioni, CHECK në vlera dhe tipe. CHECK-u i FactEconomy ndryshohet në mënyrë idempotente (DROP + ADD vetëm kur i mungon vlera e re)</td></tr>
+<tr><td>06_create_views.sql</td><td>Skemën <code>report</code> me 9 pamje të holla: kolonat teknike të fshehura, etiketat shqip të shtuara</td></tr>
+<tr><td>checks/gold_dimensions_checks.sql</td><td>Rreshtat kundrejt pritjes, flamujt, shkronjat shqipe, ekzekutimet e fundit të auditimit</td></tr>
+<tr><td>checks/gold_facts_checks.sql</td><td>Rreshtat, NULL-et dhe vlerësimet sipas burimit; totalet e Kosovës të ASK-së; POP-01 = POP-04 jashtë veriut; muajt e IHÇK; Gold = Silver saktësisht (<code>EXCEPT</code>)</td></tr>
+<tr><td>checks/report_views_checks.sql</td><td>9 pamje ekzistojnë, rreshtat e pamjes = rreshtat e tabelës, asnjë etiketë shqip bosh</td></tr>
+</tbody></table></div>
+<p>Çdo rresht kontrolli thotë <span class="red">OK</span> ose CHECK. Ekzekutohen në SSMS ose me <code>sqlcmd -S &lt;serveri&gt; -E -C -b -f 65001 -i sql/checks/&lt;skedari&gt;.sql</code> (<code>-E</code> = Windows Authentication, <code>-C</code> = besoje certifikatën, <code>-f 65001</code> = UTF-8, <code>-b</code> = ndalo te gabimi).</p>
+<h3>Pse Power BI lexon vetëm pamjet report</h3>
+<div class="codebox"><div class="codebar"><span>sql/06_create_views.sql (fillimi)</span><button class="copy" type="button">Kopjo</button></div>
+<pre><code>IF SCHEMA_ID(N'report') IS NULL EXEC(N'CREATE SCHEMA report');
+GO
+CREATE OR ALTER VIEW report.DimMunicipality AS
+SELECT MunicipalityKey, MunicipalityCode, MunicipalityNameSq, IsKosovoTotal, IsNorthern
+FROM gold.DimMunicipality;</code></pre></div>
+<p>Pamja është kontrata mes databazës dhe raportit: nëse nesër shtohet një kolonë teknike në <code>gold.DimMunicipality</code>, raporti nuk prishet. <code>AskCode</code> mbetet jashtë sepse raporti nuk ka punë me pozitat e ASK-së. <code>EXEC(N'CREATE SCHEMA ...')</code> përdoret sepse <code>CREATE SCHEMA</code> duhet të jetë i vetëm në batch.</p>
+</div></section>
+
+<section class="band" id="pipeline"><div class="wrap">
+<h2>Pipeline-t janë pikat e nisjes që i ekzekuton</h2>
+<div class="files">
+<div class="file"><h4>src/pipeline/run_all.py</h4><p>I gjithë pipeline-i: katër shkarkime, tri ndërtime Silver, dimensionet Gold, faktet Gold. <code>--skip-download</code> punon pa internet.</p></div>
+<div class="file"><h4>run_population.py, run_economy.py, run_employment.py</h4><p>Bronze → Silver me auditim: skedari më i ri, transformimi, kontrollet, Parquet, SQL. <code>run_economy</code> bën Bankën Botërore (<code>load_world_bank</code>) dhe çmimet ECO-01 (<code>load_prices</code>), dhe i shkruan paralajmërimet e IHÇK-së në log.</p></div>
+<div class="file"><h4>src/database/connection.py</h4><p><code>get_engine()</code> ndërton një engine SQLAlchemy të vetëm (<code>@lru_cache</code>) për <code>mssql+pyodbc</code> me Windows Authentication (pa fjalëkalim në kod) dhe <code>fast_executemany=True</code> për futje të shpejta nga pandas. <code>test_connection()</code> printon serverin, databazën dhe skemat.</p></div>
+<div class="file"><h4>src/database/audit.py</h4><p><code>start_run()</code> fut një rresht "Running" dhe e kthen id-në me <code>OUTPUT INSERTED.RunId</code>; <code>finish_run()</code> vendos Succeeded ose Failed (tip <code>Literal</code>, që një gabim shtypi kapet në editor), rreshtat, skedarin dhe mesazhin e gabimit.</p></div>
+<div class="file"><h4>Vende të rezervuara bosh</h4><p><code>bronze_loader.py</code>, <code>gold_loader.py</code>, <code>bqk.py</code>, <code>economy_checks.py</code>, <code>employment_checks.py</code> janë rezervuar për dataset-e të mëvonshme dhe sot janë bosh.</p></div>
+</div>
+<h3>Auditimi: çdo ekzekutim lë gjurmë</h3>
+<div class="codebox"><div class="codebar"><span>src/database/audit.py, start_run</span><button class="copy" type="button">Kopjo</button></div>
+<pre><code>with get_engine().begin() as conn:
+    run_id = conn.execute(
+        text(
+            "INSERT INTO audit.PipelineRun (PipelineName, SourceId, StartedAtUtc, Status) "
+            "OUTPUT INSERTED.RunId "
+            "VALUES (:pipeline_name, :source_id, SYSUTCDATETIME(), N'Running')"
+        ),
+        {"pipeline_name": pipeline_name, "source_id": source_id},
+    ).scalar_one()</code></pre></div>
+<ol class="lines">
+<li><code>engine.begin()</code> hap një transaksion: në fund bën commit automatikisht, ose rollback nëse ndodh gabim.</li>
+<li><code>:pipeline_name</code> është parametër me emër; vlera dërgohet veçmas, nuk ngjitet në tekstin SQL (mbrojtje nga SQL injection).</li>
+<li><code>OUTPUT INSERTED.RunId</code> e kthen id-në e re në të njëjtën thirrje; <code>scalar_one()</code> e merr si numër dhe ndalon nëse s'ka saktësisht një vlerë.</li>
+<li><code>N'Running'</code>: statusi mbetet anglisht sepse CHECK-u e krahason saktësisht; kurrë mos e përkthe.</li>
+</ol>
+</div></section>
+
+<section class="band" id="powerbi"><div class="wrap">
+<h2>Power BI lexon vetëm pamjet report dhe rregullat i mban në DAX</h2>
+<p><code>powerbi/KosovoAnalytics.pbip</code> është Power BI Project: modeli është tekst TMDL në <code>KosovoAnalytics.SemanticModel/definition</code>, raporti është PBIR JSON në <code>KosovoAnalytics.Report/definition/pages/&lt;faqja&gt;/visuals/&lt;vizuali&gt;/visual.json</code>. Dy parametra Power Query (<code>SqlServer</code>, <code>SqlDatabase</code> në <code>expressions.tmdl</code>) e ushqejnë burimin <code>Sql.Database(...)</code> të çdo tabele; në një kompjuter tjetër ndryshohet vetëm <code>SqlServer</code>.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Tabela në model</th><th>Pamja</th><th>Roli</th></tr></thead>
+<tbody>
+<tr><td>Komuna, Gjinia, Grupmosha, Periudha, Burimi, Treguesi</td><td>report.Dim*</td><td>Dimensione me emra kolonash shqip; çelësat të fshehur; emrat renditen sipas "Renditja"</td></tr>
+<tr><td>Popullsia, Ekonomia, Tregu i punës</td><td>report.Fact*</td><td>Fakte; kolonat e vlerave të fshehura që përdoruesi t'i përdorë masat</td></tr>
+</tbody></table></div>
+<p>13 marrëdhënie shkojnë shumë-me-një nga çdo fakt te dimensionet e tij, me filtrim në një drejtim. Raporti ka pesë faqe dhe 34 vizuale.</p>
+<h3>Masa e popullsisë që e ndalon numërimin e dyfishtë</h3>
+<p>ASK publikon rreshta totali (Gjithsej, KOSOVA). Nëse një vizual nuk filtron gjininë, moshën ose komunën, masa e merr rreshtin total të ASK-së në vend që t'i mbledhë të gjitha; dhe refuzon ta mbledhë regjistrimin e numëruar (POP-01) me atë me vlerësime (POP-04):</p>
+<div class="codebox"><div class="codebar"><span>Popullsia.tmdl, masa Popullsia (DAX)</span><button class="copy" type="button">Kopjo</button></div>
+<pre><code>VAR SexFiltered = ISFILTERED ( Gjinia )
+VAR AgeFiltered = ISFILTERED ( Grupmosha )
+VAR MunicipalityFiltered = ISFILTERED ( Komuna )
+RETURN
+    IF (
+        HASONEVALUE ( Burimi[Kodi i burimit] ) &amp;&amp; HASONEVALUE ( Periudha[Viti] ),
+        CALCULATE (
+            SUM ( Popullsia[Numri] ),
+            KEEPFILTERS ( FILTER ( ALL ( Gjinia[Është gjithsej] ), SexFiltered || Gjinia[Është gjithsej] ) ),
+            KEEPFILTERS ( FILTER ( ALL ( Grupmosha[Është gjithsej] ), AgeFiltered || Grupmosha[Është gjithsej] ) ),
+            KEEPFILTERS ( FILTER ( ALL ( Komuna[Është Kosova gjithsej] ), MunicipalityFiltered || Komuna[Është Kosova gjithsej] ) )
+        )
+    )</code></pre></div>
+<ol class="lines">
+<li><code>ISFILTERED ( Gjinia )</code>: a e ka filtruar dikush gjininë (slicer, bosht grafiku, rresht tabele)?</li>
+<li><code>HASONEVALUE</code> për burimin dhe vitin: nëse në kontekst ka dy burime ose dy vite, masa kthen BLANK, sepse POP-01 dhe POP-04 nuk mblidhen kurrë.</li>
+<li>Për secilin dimension, <code>FILTER ( ALL ( ...[Është gjithsej] ), Filtered || ...[Është gjithsej] )</code> thotë: nëse dimensioni është i filtruar, lejo çdo rresht; përndryshe lejo vetëm rreshtin total të ASK-së.</li>
+<li><code>KEEPFILTERS</code> e shton këtë kusht mbi filtrat ekzistues në vend që t'i zëvendësojë, kështu që një slicer "Femra" mbetet aktiv.</li>
+</ol>
+<h3>Të gjitha masat</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Tabela</th><th>Masat</th><th>Rregulli që mbajnë</th></tr></thead>
+<tbody>
+<tr><td>Popullsia (12)</td><td>Popullsia; Popullsia 2024; Popullsia 2024 (e numëruar); Popullsia 2011; Ndryshimi 2011–2024; Ndryshimi 2011–2024 (%); Përqindja e femrave; Përqindja e femrave 2024; Popullsia 2024 sipas komunës; Popullsia 2024 sipas grupmoshës; Ndryshimi 2011–2024 sipas komunës (%); Emri i komunës</td><td>Totalet nga ASK; ndryshimi krahason vetëm të numëruarit (POP-01 2011 me POP-01 2024); masat "sipas …" kthejnë BLANK te rreshtat total që grafiku të mos ketë shtyllë 1,6 milionë</td></tr>
+<tr><td>Ekonomia (13)</td><td>Vlera ekonomike; BPV (USD aktuale); BPV për banor (USD); Rritja e BPV-së (%); Inflacioni vjetor (%); Ndryshimi mujor i çmimeve (%); IHÇK indeksi (2015=100); IHÇK indeksi (2025=100); Inflacioni i fundit (%); Muaji i fundit (IHÇK); Viti i fundit (BPV); BPV për banor – viti i fundit (USD); Rritja e BPV-së – viti i fundit (%)</td><td>Lloji i periudhës fiksohet (Year për BPV, Month për IHÇK) që një bosht vjetor të mos mbledhë 12 muaj; asnjë mbledhje mes treguesve; dy indekset nuk bashkohen</td></tr>
+<tr><td>Tregu i punës (12)</td><td>Vlera e tregut të punës (%); Shkalla e papunësisë (%); Shkalla e punësimit (%); Shkalla e pjesëmarrjes (%); Papunësia e të rinjve (%); Të rinjtë NEET (%); Hendeku gjinor në punësim (pp); Viti i fundit (AFP); Papunësia – viti i fundit (%); Punësimi – viti i fundit (%); Papunësia e të rinjve – viti i fundit (%); Hendeku gjinor – viti i fundit (pp)</td><td>Përqindjet nuk mblidhen kurrë; pa filtër gjinie merret rreshti Gjithsej; hendeku në pikë përqindjeje (pp), jo në %</td></tr>
+<tr><td>Burimi (2)</td><td>Të dhënat të marra më; Vëzhgime në raport</td><td>Data e shkarkimit nga burimi, e ndarë nga data e ngarkimit</td></tr>
+</tbody></table></div>
+<p>Masat "viti i fundit" e gjejnë vitin më të ri me të dhëna, kështu që kartat përditësohen vetë pas çdo shkarkimi. Gotcha: <code>Before</code> është fjalë e rezervuar në DAX (funksionet window), ndaj nuk mund të jetë emër VAR.</p>
+<h3>Si krijohen faqet</h3>
+<p>Faqet janë skedarë JSON. Çdo vizual ka <code>visualType</code> (p.sh. <code>clusteredBarChart</code>, <code>shapeMap</code>), pozicionin në faqen 1280×720, <code>queryState</code> me rolet (Category, Y, Value, Tooltips) që tregojnë cilat kolona dhe masa përdor, dhe <code>objects</code> për formatimin. Rrjedha e punës: mbyll Power BI pa ruajtur, shkruaj skedarët, rihape, kontrollo në ekran, pastaj Ctrl+S që Desktop t'i normalizojë para commit-it.</p>
+</div></section>
+
+<section class="band" id="testet"><div class="wrap">
+<h2>Testet i ngulitin rregullat e mësuara nga të dhënat reale</h2>
+<p>30 teste, pa internet dhe pa databazë, ekzekutohen me <code>python -m pytest</code> në rreth 3 sekonda. Secili test i përgjigjet një gabimi që ka ndodhur ose që mund të ndodhë.</p>
+<div class="files">
+<div class="file"><h4>tests/conftest.py</h4><p><code>pxweb_bronze()</code> ndërton skedarë PxWeb të vegjël e të rremë (variabla, kode, vlera); një fixture automatike (<code>no_log_file</code>) i heq testet nga <code>logs/pipeline.log</code>.</p></div>
+<div class="file"><h4>tests/test_population.py (7)</h4><p>Shenja "." → NULL; shenja e panjohur dështon; viti nga titulli i POP-04 (saktësisht një vit); variabla e keqemërtuar <code>Viti</code> e POP-04; variabël e riemërtuar dështon me zë; kontrolli komunat-kundrejt-totalit raporton vetëm dallimet.</p></div>
+<div class="file"><h4>tests/test_employment.py (5)</h4><p>Kodet e gjinisë së EMP-01 përkthehen (përfshirë " Femra"); lista e rirenditur e gjinisë e ndal ngarkimin; etiketa e gabuar e treguesit e ndal; shenjat e mungesës → NULL.</p></div>
+<div class="file"><h4>tests/test_economy.py (10)</h4><p>Rregulli i emrave Bronze; shenjat e mungesës; kohë e pavlefshme refuzohet; faqet e Bankës Botërore me API të rreme (<code>monkeypatch</code>); gabim brenda HTTP 200; vite NULL; ndryshimi i bazës vetëm në muajin e pritur; mungesa e thyerjes dështon; dallimet e vogla janë paralajmërime; "2007M1" normalizohet.</p></div>
+<div class="file"><h4>tests/test_gold_references.py (8)</h4><p>Listat e referencave ngarkohen dhe kontrollohen; lista e rirenditur e ASK-së kapet; grupmoshat pa boshllëqe; kalendari ka çdo periudhë një herë; kodet e treguesve hyjnë në databazë; regjistri i pastron URL-të; harta i ka të 38 kodet; kontrolli i hartës e kap një formë që mungon.</p></div>
+</div>
+<h3>Një test si shembull</h3>
+<div class="codebox"><div class="codebar"><span>tests/test_gold_references.py</span><button class="copy" type="button">Kopjo</button></div>
+<pre><code>def test_municipality_map_check_catches_a_missing_shape():
+    from src.gold.municipality_map import check_map_names
+
+    problems = check_map_names({"PRI": "Municipality of Pristina", "MIV": "Municipality of North Mitrovica"},
+                               ["Municipality of Pristina", "Municipality of Mitrovica"])
+    assert "no shape for municipality codes ['MIV']" in problems[0]
+    assert "Municipality of Mitrovica" in problems[1]</code></pre></div>
+<p>I jepet funksionit një rast i vogël i ndërtuar me dorë: MIV kërkon "North Mitrovica" por harta ka vetëm "Mitrovica". Testi pret dy probleme: MIV pa formë, dhe një formë e papërdorur. Kështu dihet që kontrolli punon edhe pa skedarin e vërtetë të hartës.</p>
+</div></section>
+
+<section class="band" id="zbulimet"><div class="wrap">
+<h2>Të dhënat reale i thyen pesë supozime, dhe kodi tani i kontrollon të gjitha</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Zbulimi</th><th>Çka bën kodi</th></tr></thead>
+<tbody>
+<tr><td>POP-04 e quan variablën e komunave <code>Viti</code> ("viti") dhe nuk ka vit</td><td>E mapon <code>Viti</code> te komunat; e lexon vitin nga titulli dhe dështon nëse s'ka saktësisht një</td></tr>
+<tr><td>Kodet e gjinisë në EMP-01 ndryshojnë nga POP-01 dhe "Femra" ka hapësirë para</td><td>Mapim për çdo tabelë me kontroll etiketash pa hapësira; Gold lidhet me kodet tona</td></tr>
+<tr><td>Indeksi i çmimeve kaloi në bazën 2025=100 në prill 2026 me etiketë të pandryshuar "2015=100"</td><td>Dy tregues të ndarë; thyerja dëshmohet me ndryshimet mujore të ASK-së (142,6 × 1,011 / 135,13 × 100 = 106,7 kundrejt 106,6)</td></tr>
+<tr><td>Janari 2007 shkruhet "2007M1"</td><td>Muajt lexohen me 1–2 shifra dhe renditen sipas kodit të normalizuar</td></tr>
+<tr><td>18 qeliza KOSOVA për meshkujt sipas moshës në POP-04 nuk mbylleshin</td><td>Paralajmërim në log, numrat e ASK-së mbeten; ASK i korrigjoi saktësisht ato qeliza në dhjetor 2026 dhe ekzekutimi tjetër e mori vetë</td></tr>
+<tr><td>ASK i shkruan emrat e komunave ndryshe edhe mes tabelave të veta ("Pristina" / "Prishtinë")</td><td>Lidhja bëhet gjithmonë me kode; <code>ask_names</code> mban çdo drejtshkrim vetëm për kontroll</td></tr>
+<tr><td>Në 2024, POP-01 për veriun ka vetëm të numëruarit (p.sh. Leposaviq 3.185), POP-04 ka vlerësimin (9.485)</td><td>Dy burime të ndara me <code>ObservationType</code> dhe <code>IsEstimate</code>; masat nuk i mbledhin kurrë bashkë</td></tr>
+</tbody></table></div>
+<p class="note">Rregullat që vlejnë kudo: mungesa = NULL, kurrë 0; njësitë nuk përzihen; totalet e Kosovës vijnë nga rreshti i ASK-së; POP-01 dhe POP-04 nuk mblidhen kurrë; numrat e ASK-së nuk "rregullohen" nga ne; lidhja bëhet me kodet tona, kurrë me emra ose pozita.</p>
+</div></section>
+
+<section class="band" id="ripërdorimi"><div class="wrap">
+<h2>Si shtohet një dataset i ri i ASK-së</h2>
+<p>Struktura e projektit e bën një dataset të ri kryesisht punë konfigurimi. Për shembull, pagat ECO-06 ose tregu i punës tremujor EMP-08:</p>
+<div class="steps">
+<div><b>1. Regjistri</b><p>Sigurohu që dataset-i është në <code>docs/regjistri_i_burimeve.csv</code> me id (p.sh. EMP-08).</p></div>
+<div><b>2. Burimi</b><p>Shto shtegun e tabelës në <code>ASK_TABLES</code> te <code>config/sources.py</code> dhe id-në në listën e një mbledhësi (<code>ask_employment.py</code>).</p></div>
+<div><b>3. Shiko të dhënat</b><p>Shkarko një herë dhe lexo skedarin Bronze: variablat, kodet, etiketat, shenjat e mungesës. Mos supozo strukturën.</p></div>
+<div><b>4. Silver</b><p>Shkruaj <code>transform_…()</code> me <code>pxweb_to_dataframe()</code>, <code>parse_number()</code> dhe <code>map_ask_codes()</code>; shto teste me <code>pxweb_bronze()</code>.</p></div>
+<div><b>5. Treguesit</b><p>Shto treguesit në <code>config/indicators.csv</code> (njësia, <code>is_additive</code>); periudhat tremujore ekzistojnë tashmë në DimPeriod.</p></div>
+<div><b>6. Gold dhe raporti</b><p>Shto burimin në kontrollet e faktit përkatës (ose një fakt të ri në <code>05</code> + <code>FACTS</code>), përditëso pamjet, kontrollet SQL dhe masat DAX.</p></div>
+</div>
+<p class="note">Pagat ECO-06 nuk kanë total kombëtar: kurrë mos e llogarit mesataren e sektorëve NACE si "paga mesatare e Kosovës". Ky rregull duhet të hyjë në masë, njësoj si rregulli i popullsisë.</p>
+</div></section>
+
+<section class="band" id="intervista"><div class="wrap">
+<h2>Pyetje të mundshme në intervistë</h2>
+<details class="qa"><summary>Pse Bronze, Silver dhe Gold dhe jo një skript i vetëm?</summary><p>Bronze më lejon ta rindërtoj Silver-in pa shkarkuar sërish dhe ta provoj çka dërgoi burimi. Silver ka të dhëna të pastra por ende në formën e burimit. Gold është modeli për analizë. Kur një numër duket gabim, e gjej shtresën ku ndodhi gabimi.</p></details>
+<details class="qa"><summary>Pse MERGE në Gold dhe "replace" në Silver?</summary><p>Silver nuk ka çelësa që përdoren gjetiu, ndaj rindërtimi i plotë është i thjeshtë dhe i sigurt. Gold ka çelësa surrogatë që faktet dhe Power BI i referojnë; po ta zëvendësoja, çelësat do ndryshonin dhe faktet do prisheshin. MERGE fut të rejat, përditëson të ndryshuarat dhe nuk fshin.</p></details>
+<details class="qa"><summary>Si e dëshmon që ngarkimi është idempotent?</summary><p>E ekzekutoj dy herë: herën e dytë <code>OUTPUT $action</code> raporton 0 të futur dhe 0 të përditësuar, dhe numri i rreshtave mbetet i njëjtë (6.669, 975, 351). Kontrolli <code>EXISTS ... EXCEPT</code> është i sigurt me NULL.</p></details>
+<details class="qa"><summary>Pse çelësa surrogatë kur ke kode si PRI?</summary><p>Çelësi INT është i vogël dhe i shpejtë për lidhje, dhe nuk varet nga kuptimi i biznesit. Kodi PRI mbetet çelësi natyror me UNIQUE, që MERGE e përdor për ta gjetur rreshtin. Boshllëqet në IDENTITY (p.sh. 1002) janë normale pas rinisjes së serverit.</p></details>
+<details class="qa"><summary>Si i shmang numërimin e dyfishtë me rreshtat total të ASK-së?</summary><p>Totalet ruhen si rreshta me flamur (<code>IsKosovoTotal</code>, <code>IsTotal</code>). Masa DAX e merr rreshtin total kur dimensioni nuk është i filtruar dhe i përjashton totalet kur filtrohet, me <code>KEEPFILTERS(FILTER(ALL(...)))</code>. Masat e grafikëve kthejnë BLANK te totalet.</p></details>
+<details class="qa"><summary>Çka bën kur burimi ndryshon strukturën pa paralajmërim?</summary><p>Kodi dështon me zë në vend që të ngarkojë gabim: fjalorët e kolonave kërkojnë emra të saktë, <code>map_ask_codes()</code> kontrollon etiketat, shenjat e panjohura të mungesës hedhin gabim, dhe kontrolli "rreshtat e lidhur = rreshtat Silver" kap çdo rresht që humbet në JOIN.</p></details>
+<details class="qa"><summary>Si e lidhe hartën me të dhënat?</summary><p>Me kodet tona, jo me emra: kolona <code>map_name</code> lidh çdo kod me formën e vet, një kontroll siguron që të 38 përputhen, dhe skripti shkruan një TopoJSON ku çdo formë mban vetëm <code>kodi</code>. Shape map lidhet me <code>Komuna[Kodi i komunës]</code>.</p></details>
+<details class="qa"><summary>Si e mbron kodin nga SQL injection?</summary><p>Çdo vlerë kalon si parametër me emër (<code>:emri</code>) përmes SQLAlchemy <code>text()</code>; teksti SQL nuk ndërtohet kurrë duke ngjitur vlera. Pjesët SQL që bashkohen me <code>.format()</code> janë konstante të kodit, pa input nga jashtë.</p></details>
+<details class="qa"><summary>Çka do të ndryshoje po të rritej projekti?</summary><p>Planifikim automatik (Task Scheduler ose një orkestrues), anashkalim i ngarkimit kur Bronze nuk ka ndryshuar (hash), më shumë dataset-e (pagat, BQK), testet SQL në CI, dhe publikim i raportit në Power BI Service me rifreskim të planifikuar.</p></details>
+<details class="qa"><summary>Pse NULL e jo 0 për të dhënat që mungojnë?</summary><p>Zero është një vlerë: "0 banorë" në veri në 2011 do të ishte gënjeshtër. NULL do të thotë "nuk dihet", dhe Power BI e shfaq bosh. Mesataret dhe ndryshimet nuk prishen nga zero të rreme.</p></details>
+</div></section>
+
+<section class="band" id="fjalorth"><div class="wrap">
+<h2>Fjalorth</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Termi</th><th>Kuptimi</th></tr></thead>
+<tbody>
+<tr><td>Bronze / Silver / Gold</td><td>Shtresat e papërpunuar / e pastruar / e modeluar (arkitektura "medallion")</td></tr>
+<tr><td>Idempotent</td><td>Dy ekzekutime japin të njëjtin rezultat si një; dëshmohet me ekzekutimin e dytë me 0 futje</td></tr>
+<tr><td>Skemë yll (star schema)</td><td>Tabelat e fakteve me numra në mes, tabelat e dimensioneve që i përshkruajnë rreth tyre</td></tr>
+<tr><td>Granulariteti (grain)</td><td>Çka përfaqëson një rresht fakti, p.sh. burim × periudhë × komunë × gjini × grupmoshë × tregues</td></tr>
+<tr><td>Çelës surrogat</td><td>Numër pa kuptim biznesi në databazë për lidhje (<code>SexKey</code>); çelësi natyror është kodi ynë (<code>F</code>)</td></tr>
+<tr><td>MERGE</td><td>Një urdhër SQL që fut rreshta të rinj dhe përditëson ekzistuesit</td></tr>
+<tr><td>PxWeb</td><td>Sistemi i publikimit të statistikave pas ASKdata; metadata me GET, të dhëna me POST</td></tr>
+<tr><td>Parquet</td><td>Format skedari kompakt, me tipe, sipas kolonave</td></tr>
+<tr><td>TopoJSON / Shape map</td><td>Format hartash që i ndan kufijtë e përbashkët mes formave / vizuali i Power BI që ngjyros format sipas një mase</td></tr>
+<tr><td>TMDL / PBIR</td><td>Formatet tekst për modelin dhe raportin e Power BI, që Git t'i ndjekë</td></tr>
+<tr><td>Masë DAX</td><td>Formulë që Power BI e llogarit për çdo qelizë të vizualit, në kontekstin e filtrave të saj</td></tr>
+<tr><td>Kontekst filtri</td><td>Filtrat që vlejnë për një qelizë: slicer-at, boshti, rreshti i tabelës</td></tr>
+<tr><td>NVARCHAR</td><td>Tipi tekst Unicode i SQL Server; i ruan ë dhe ç</td></tr>
+<tr><td>Transaksion</td><td>Grup shkrimesh që ose kryhen të gjitha ose asnjë (<code>engine.begin()</code>)</td></tr>
+<tr><td>Fixture (pytest)</td><td>Përgatitje e ripërdorshme për teste, p.sh. heqja e skedarit të log-ut</td></tr>
+</tbody></table></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+<p>Të dhënat: Agjencia e Statistikave të Kosovës (ASKdata) dhe Banka Botërore (CC BY 4.0). Kufijtë e komunave: © kontribuuesit e OpenStreetMap (CC BY-SA 2.0), përmes geoBoundaries. Shifrat në këtë udhëzues u kontrolluan kundrejt SQL Server dhe Power BI më 21 dhjetor 2026.</p>
+</div></footer>
+
+<script>
+{
+  for (const b of document.querySelectorAll('.copy')) {
+    b.addEventListener('click', async () => {
+      const code = b.closest('.codebox').querySelector('code').textContent;
+      try { await navigator.clipboard.writeText(code); b.textContent = 'U kopjua'; }
+      catch { b.textContent = 'Zgjidhe dhe kopjoje'; }
+      setTimeout(() => { b.textContent = 'Kopjo'; }, 1600);
+    });
+  }
+}
+</script>
+</body>
+</html>
