@@ -1,0 +1,110 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "lfs_unemployment_trend",
+  "position": {
+    "x": 20,
+    "y": 190,
+    "z": 5000,
+    "height": 230,
+    "width": 610,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Periudha"
+                    }
+                  },
+                  "Property": "Viti"
+                }
+              },
+              "queryRef": "Periudha.Viti",
+              "nativeQueryRef": "Viti",
+              "active": true
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Gjinia"
+                    }
+                  },
+                  "Property": "Gjinia"
+                }
+              },
+              "queryRef": "Gjinia.Gjinia",
+              "nativeQueryRef": "Gjinia"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tregu i punës"
+                    }
+                  },
+                  "Property": "Shkalla e papunësisë (%)"
+                }
+              },
+              "queryRef": "Tregu i punës.Shkalla e papunësisë (%)",
+              "nativeQueryRef": "Shkalla e papunësisë (%)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Shkalla e papunësisë sipas gjinisë (%)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,56 @@
+/// Gjithsej dhe 18 grupe 5-vjeçare (0-4 ... 85+).
+table Grupmosha
+	lineageTag: 30c9b5bc-a056-4ed1-869f-fe6f54514c52
+
+	column AgeGroupKey
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: a326a1fa-4558-4815-af55-acbf6bdd22c6
+		summarizeBy: none
+		sourceColumn: AgeGroupKey
+
+	column 'Kodi i grupmoshës'
+		dataType: string
+		lineageTag: 830c107a-eba5-4480-8dfa-3fde73a69d40
+		sourceColumn: AgeGroupCode
+
+	column Grupmosha
+		dataType: string
+		lineageTag: dae8296b-9688-4ffc-bfe8-1482c5aa9b27
+		sourceColumn: AgeGroupNameSq
+		sortByColumn: Renditja
+
+	column 'Mosha nga'
+		dataType: int64
+		lineageTag: 4d5239e8-b4b9-496d-858a-0480f0ede54f
+		summarizeBy: none
+		sourceColumn: AgeFrom
+
+	column 'Mosha deri'
+		dataType: int64
+		lineageTag: afa07229-816b-4b0e-bfe1-874b618f2876
+		summarizeBy: none
+		sourceColumn: AgeTo
+
+	column 'Është gjithsej'
+		dataType: boolean
+		lineageTag: 3acc1d4d-971d-458a-aca1-b2477c654346
+		sourceColumn: IsTotal
+
+	column Renditja
+		dataType: int64
+		isHidden
+		lineageTag: fdbcad7a-dc4c-4f61-b7de-0fff1cb21f41
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition Grupmosha = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="report", Item="DimAgeGroup"]}[Data]
+				in
+				    Data
+

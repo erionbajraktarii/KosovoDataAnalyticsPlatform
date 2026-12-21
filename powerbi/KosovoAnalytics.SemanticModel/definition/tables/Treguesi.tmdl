@@ -1,0 +1,68 @@
+/// 17 treguesit me emrin shqip dhe njesine. 'Mund të mblidhet' = Jo: kurre SUM.
+table Treguesi
+	lineageTag: 00ffb38e-022d-451c-8bff-565e9cc0505c
+
+	column IndicatorKey
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: aaea69b1-4f79-4022-a688-b853200d6268
+		summarizeBy: none
+		sourceColumn: IndicatorKey
+
+	column 'Kodi i treguesit'
+		dataType: string
+		lineageTag: b154d7d9-3544-4a7f-8dba-0c59f509ec1d
+		sourceColumn: IndicatorCode
+
+	column Treguesi
+		dataType: string
+		lineageTag: 104da594-fa8c-41cc-8402-9c94691b7303
+		sourceColumn: IndicatorNameSq
+		sortByColumn: Renditja
+
+	column Fusha
+		dataType: string
+		lineageTag: 956c9fbc-b4a1-4c62-8a6e-02e29b54d72b
+		sourceColumn: DomainSq
+
+	/// Persons / USD / Percent / Index - per DAX
+	column UnitCode
+		dataType: string
+		isHidden
+		lineageTag: 28fb81ee-9719-47d4-97b9-49a3776001a4
+		sourceColumn: UnitCode
+
+	column Njësia
+		dataType: string
+		lineageTag: d3c9c2c5-59bb-4c5d-a4fd-77fce053b4d2
+		sourceColumn: UnitSq
+
+	column 'Mund të mblidhet'
+		dataType: boolean
+		lineageTag: aa58cc3c-1069-4628-8f57-194a723d91f0
+		sourceColumn: IsAdditive
+
+	column Decimale
+		dataType: int64
+		isHidden
+		lineageTag: af181470-c66f-4713-b6fc-2fca7411ce30
+		summarizeBy: none
+		sourceColumn: Decimals
+
+	column Renditja
+		dataType: int64
+		isHidden
+		lineageTag: 7ae4952d-6c97-411a-8ed3-e8808e2d4520
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition Treguesi = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="report", Item="DimIndicator"]}[Data]
+				in
+				    Data
+

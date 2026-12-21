@@ -1,0 +1,173 @@
+/// Regjistrimet 2011 dhe 2024 (POP-01) dhe 2024 me vleresime (POP-04). Perdor masat, jo kolonen.
+table Popullsia
+	lineageTag: f42377f1-ecce-4621-906c-ac8383019c75
+
+	/// Numri i banoreve. Pa filter gjinie/grupmoshe/komune merr rreshtin 'Gjithsej'/KOSOVA te ASK (asnjehere shumen). BLANK nese ne kontekst ka me shume se nje burim ose vit: POP-01 dhe POP-04 nuk mblidhen kurre.
+	measure Popullsia =
+			VAR SexFiltered = ISFILTERED ( Gjinia )
+			VAR AgeFiltered = ISFILTERED ( Grupmosha )
+			VAR MunicipalityFiltered = ISFILTERED ( Komuna )
+			RETURN
+			    IF (
+			        HASONEVALUE ( Burimi[Kodi i burimit] ) && HASONEVALUE ( Periudha[Viti] ),
+			        CALCULATE (
+			            SUM ( Popullsia[Numri] ),
+			            KEEPFILTERS ( FILTER ( ALL ( Gjinia[Është gjithsej] ), SexFiltered || Gjinia[Është gjithsej] ) ),
+			            KEEPFILTERS ( FILTER ( ALL ( Grupmosha[Është gjithsej] ), AgeFiltered || Grupmosha[Është gjithsej] ) ),
+			            KEEPFILTERS ( FILTER ( ALL ( Komuna[Është Kosova gjithsej] ), MunicipalityFiltered || Komuna[Është Kosova gjithsej] ) )
+			        )
+			    )
+		formatString: #,0
+		displayFolder: Popullsia
+		lineageTag: 0e3c791b-5a75-44f4-9cab-4f162989ada8
+
+	/// Regjistrimi 2024 me vleresimet e ASK per 4 komunat veriore (POP-04). Shifra kryesore per 2024.
+	measure 'Popullsia 2024' = CALCULATE ( [Popullsia], Burimi[Kodi i burimit] = "POP-04", Periudha[Viti] = 2024 )
+		formatString: #,0
+		displayFolder: Popullsia
+		lineageTag: 3aa389e8-2377-486e-9516-8a08bdb8a43e
+
+	/// Vetem personat e numeruar ne 2024 (POP-01), pa vleresimet per veriun. Per krahasim me 2011.
+	measure 'Popullsia 2024 (e numëruar)' = CALCULATE ( [Popullsia], Burimi[Kodi i burimit] = "POP-01", Periudha[Viti] = 2024 )
+		formatString: #,0
+		displayFolder: Popullsia
+		lineageTag: e8454754-e907-425d-b0c6-125e70742112
+
+	/// Regjistrimi 2011 (POP-01). 4 komunat veriore nuk u numeruan: BLANK.
+	measure 'Popullsia 2011' = CALCULATE ( [Popullsia], Burimi[Kodi i burimit] = "POP-01", Periudha[Viti] = 2011 )
+		formatString: #,0
+		displayFolder: Popullsia
+		lineageTag: 75134534-2aec-4700-a411-c2ffa56adeb8
+
+	/// Ndryshimi i personave te numeruar 2011 -> 2024 (POP-01). BLANK kur njeri vit mungon (veriu 2011).
+	measure 'Ndryshimi 2011–2024' =
+			VAR Pop2011 = [Popullsia 2011]
+			VAR Pop2024 = [Popullsia 2024 (e numëruar)]
+			RETURN IF ( ISBLANK ( Pop2011 ) || ISBLANK ( Pop2024 ), BLANK (), Pop2024 - Pop2011 )
+		formatString: +#,0;-#,0;0
+		displayFolder: Popullsia
+		lineageTag: af95c3cc-6502-4a29-9838-e0891375c5fa
+
+	/// Ndryshimi ne perqindje i personave te numeruar 2011 -> 2024.
+	measure 'Ndryshimi 2011–2024 (%)' = DIVIDE ( [Ndryshimi 2011–2024], [Popullsia 2011] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Popullsia
+		lineageTag: 37ef9eda-30f4-4186-8c3b-f1ff7b69f915
+
+	/// Femrat si pjese e popullsise (sipas burimit dhe vitit te zgjedhur).
+	measure 'Përqindja e femrave' =
+			DIVIDE (
+			    CALCULATE ( [Popullsia], Gjinia[Kodi i gjinisë] = "F" ),
+			    CALCULATE ( [Popullsia], Gjinia[Kodi i gjinisë] = "T" )
+			)
+		formatString: 0.0%
+		displayFolder: Popullsia
+		lineageTag: f85fbe11-dac6-414d-ae58-a5a5645c3bd2
+
+	/// Popullsia 2024 per nje komune; BLANK per rreshtin e Kosoves (grafiku i komunave pa shtyllen 1.6 milion).
+	measure 'Popullsia 2024 sipas komunës' =
+			IF (
+			    HASONEVALUE ( Komuna[Komuna] ) && NOT SELECTEDVALUE ( Komuna[Është Kosova gjithsej] ),
+			    [Popullsia 2024]
+			)
+		formatString: #,0
+		displayFolder: Për grafikë
+		lineageTag: 8d1bc078-84fc-463f-9ece-0c1b93cde903
+
+	/// Per piramiden e moshes: vetem grupmoshat 5-vjecare dhe Meshkuj/Femra (pa rreshtat Gjithsej).
+	measure 'Popullsia 2024 sipas grupmoshës' =
+			IF (
+			    HASONEVALUE ( Grupmosha[Grupmosha] ) && NOT SELECTEDVALUE ( Grupmosha[Është gjithsej] )
+			        && HASONEVALUE ( Gjinia[Gjinia] ) && NOT SELECTEDVALUE ( Gjinia[Është gjithsej] ),
+			    [Popullsia 2024]
+			)
+		formatString: #,0
+		displayFolder: Për grafikë
+		lineageTag: 585e3de6-7dd5-4bf3-9c30-dc18d9da293f
+
+	/// Femrat si pjese e popullsise 2024 (POP-04, me vleresime).
+	measure 'Përqindja e femrave 2024' = CALCULATE ( [Përqindja e femrave], Burimi[Kodi i burimit] = "POP-04", Periudha[Viti] = 2024 )
+		formatString: 0.0%
+		displayFolder: Popullsia
+		lineageTag: da532d39-40c0-41c8-9e19-5c31cb3093ec
+
+	column SourceKey
+		dataType: int64
+		isHidden
+		lineageTag: 0f800f34-6036-4e74-89a0-f7e759e16764
+		summarizeBy: none
+		sourceColumn: SourceKey
+
+	column PeriodKey
+		dataType: int64
+		isHidden
+		lineageTag: de691179-31ba-4ae6-aff7-ee5147f953ed
+		summarizeBy: none
+		sourceColumn: PeriodKey
+
+	column MunicipalityKey
+		dataType: int64
+		isHidden
+		lineageTag: a17bb95a-4c28-4d4d-9501-d79b44ce07f7
+		summarizeBy: none
+		sourceColumn: MunicipalityKey
+
+	column SexKey
+		dataType: int64
+		isHidden
+		lineageTag: 0cb30a6d-63e4-4e18-8ccc-6052546fe53a
+		summarizeBy: none
+		sourceColumn: SexKey
+
+	column AgeGroupKey
+		dataType: int64
+		isHidden
+		lineageTag: fd2abc00-2b7b-4ec5-9a38-72b9b0f18e98
+		summarizeBy: none
+		sourceColumn: AgeGroupKey
+
+	column IndicatorKey
+		dataType: int64
+		isHidden
+		lineageTag: b61584ea-9bcc-49b4-9b49-8f54e5e3063e
+		summarizeBy: none
+		sourceColumn: IndicatorKey
+
+	column Numri
+		dataType: int64
+		isHidden
+		lineageTag: df6f08fd-6e85-44f0-a284-bd6dfd991eff
+		summarizeBy: none
+		sourceColumn: Population
+
+	column ObservationType
+		dataType: string
+		isHidden
+		lineageTag: 67657e7e-0d92-41f4-a8ef-56032df0ae47
+		sourceColumn: ObservationType
+
+	column 'Lloji i vëzhgimit'
+		dataType: string
+		lineageTag: 3521ac21-2fd3-496f-a376-d99968514a89
+		sourceColumn: ObservationTypeSq
+
+	column Vlerësim
+		dataType: boolean
+		lineageTag: efd56326-f4bc-4e62-86b6-747711ff55a1
+		sourceColumn: IsEstimate
+
+	column 'Shkarkuar më (UTC)'
+		dataType: dateTime
+		isHidden
+		lineageTag: b2d60dda-f9f5-4278-b841-358e1ab67c84
+		sourceColumn: DownloadedAtUtc
+
+	partition Popullsia = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="report", Item="FactPopulation"]}[Data]
+				in
+				    Data
+

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "src_rules",
+  "position": {
+    "x": 20,
+    "y": 530,
+    "z": 3000,
+    "width": 1240,
+    "height": 180,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Si lexohen shifrat",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "• Totalet e Kosovës dhe rreshtat 'Gjithsej' vijnë drejtpërdrejt nga ASK; nuk llogariten duke mbledhur komunat.",
+                    "textStyle": {
+                      "fontSize": "10pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "• Regjistrimi i numëruar (POP-01) dhe regjistrimi me vlerësime (POP-04) nuk mblidhen kurrë bashkë.",
+                    "textStyle": {
+                      "fontSize": "10pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "• Përqindjet dhe vlerat për banor nuk mblidhen. Mungesa e të dhënave tregohet bosh, jo si zero.",
+                    "textStyle": {
+                      "fontSize": "10pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "• Të dhënat shkarkohen nga ASKdata dhe World Bank, pastrohen dhe kontrollohen në SQL Server (Bronze → Silver → Gold).",
+                    "textStyle": {
+                      "fontSize": "10pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

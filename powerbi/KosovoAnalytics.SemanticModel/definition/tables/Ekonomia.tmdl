@@ -1,0 +1,164 @@
+/// BPV (World Bank, vjetore) dhe IHCK (ASK, mujore). Qdo tregues ne njesine e vet - perdor masat.
+table Ekonomia
+	lineageTag: 6e3059eb-6c1f-43b4-9bee-55623a47559d
+
+	/// Vlera e nje treguesi ne nje periudhe. BLANK kur konteksti ka me shume tregues ose periudha (s'mblidhen kurre).
+	measure 'Vlera ekonomike' =
+			IF (
+			    HASONEVALUE ( Treguesi[Kodi i treguesit] ) && HASONEVALUE ( Periudha[Kodi i periudhës] ),
+			    SUM ( Ekonomia[Vlera] )
+			)
+		formatString: #,0.0
+		isHidden
+		displayFolder: Baza
+		lineageTag: 7b796b06-6d00-4cfd-87c1-caad3a855902
+
+	measure 'BPV (USD aktuale)' = CALCULATE ( [Vlera ekonomike], Treguesi[Kodi i treguesit] = "GDP_USD", Periudha[PeriodType] = "Year" )
+		formatString: #,0
+		displayFolder: BPV (World Bank)
+		lineageTag: 313a7587-6dbd-4dd0-9a9b-73f97c2e736a
+
+	measure 'BPV për banor (USD)' = CALCULATE ( [Vlera ekonomike], Treguesi[Kodi i treguesit] = "GDP_PER_CAPITA_USD", Periudha[PeriodType] = "Year" )
+		formatString: #,0
+		displayFolder: BPV (World Bank)
+		lineageTag: 9a08b924-fe66-4ebd-995a-c79b5fd56b65
+
+	/// Rritja reale vjetore ne perqindje (World Bank). Vlera 4.6 = 4.6 %.
+	measure 'Rritja e BPV-së (%)' = CALCULATE ( [Vlera ekonomike], Treguesi[Kodi i treguesit] = "GDP_GROWTH_PCT", Periudha[PeriodType] = "Year" )
+		formatString: 0.0
+		displayFolder: BPV (World Bank)
+		lineageTag: 81535ae9-2040-4ffa-98bc-a1e22bd2c5ff
+
+	/// IHCK: ndryshimi i cmimeve krahasuar me te njejtin muaj te vitit paraprak (ASK, mujor).
+	measure 'Inflacioni vjetor (%)' = CALCULATE ( [Vlera ekonomike], Treguesi[Kodi i treguesit] = "HICP_YOY_PCT", Periudha[PeriodType] = "Month" )
+		formatString: 0.0
+		displayFolder: Çmimet (IHÇK)
+		lineageTag: 872a76d1-bcd0-4909-9e0c-eb6919d2fb8e
+
+	measure 'Ndryshimi mujor i çmimeve (%)' = CALCULATE ( [Vlera ekonomike], Treguesi[Kodi i treguesit] = "HICP_MOM_PCT", Periudha[PeriodType] = "Month" )
+		formatString: 0.0
+		displayFolder: Çmimet (IHÇK)
+		lineageTag: 59ab9115-15f3-4359-bff6-41f3716a00dc
+
+	/// Indeksi ne bazen 2015=100, deri ne 2026M03. Mos e bashko me indeksin 2025=100.
+	measure 'IHÇK indeksi (2015=100)' = CALCULATE ( [Vlera ekonomike], Treguesi[Kodi i treguesit] = "HICP_INDEX_2015", Periudha[PeriodType] = "Month" )
+		formatString: 0.0
+		displayFolder: Çmimet (IHÇK)
+		lineageTag: 4b0b4a0b-1486-4911-90f3-12b48f87aa4b
+
+	/// Indeksi ne bazen e re 2025=100, nga 2026M04 (ASK ndryshoi bazen).
+	measure 'IHÇK indeksi (2025=100)' = CALCULATE ( [Vlera ekonomike], Treguesi[Kodi i treguesit] = "HICP_INDEX_2025", Periudha[PeriodType] = "Month" )
+		formatString: 0.0
+		displayFolder: Çmimet (IHÇK)
+		lineageTag: 0f747fef-1ab3-4728-b8ea-d8c1f6f6bb5c
+
+	/// Inflacioni vjetor i muajit me te fundit qe ka vlere (per karte).
+	measure 'Inflacioni i fundit (%)' =
+			VAR LastSort =
+			    CALCULATE (
+			        MAXX ( FILTER ( Ekonomia, NOT ISBLANK ( Ekonomia[Vlera] ) ), RELATED ( Periudha[Renditja] ) ),
+			        Treguesi[Kodi i treguesit] = "HICP_YOY_PCT",
+			        REMOVEFILTERS ( Periudha )
+			    )
+			RETURN
+			    CALCULATE (
+			        SUM ( Ekonomia[Vlera] ),
+			        Treguesi[Kodi i treguesit] = "HICP_YOY_PCT",
+			        REMOVEFILTERS ( Periudha ),
+			        Periudha[Renditja] = LastSort
+			    )
+		formatString: 0.0
+		displayFolder: Çmimet (IHÇK)
+		lineageTag: b1143ac2-6122-4f7f-abf2-944b0f81a148
+
+	measure 'Muaji i fundit (IHÇK)' =
+			VAR LastSort =
+			    CALCULATE (
+			        MAXX ( FILTER ( Ekonomia, NOT ISBLANK ( Ekonomia[Vlera] ) ), RELATED ( Periudha[Renditja] ) ),
+			        Treguesi[Kodi i treguesit] = "HICP_YOY_PCT",
+			        REMOVEFILTERS ( Periudha )
+			    )
+			RETURN
+			    CALCULATE ( SELECTEDVALUE ( Periudha[Periudha] ), REMOVEFILTERS ( Periudha ), Periudha[Renditja] = LastSort )
+		displayFolder: Çmimet (IHÇK)
+		lineageTag: 49f6a721-856a-4ea7-8fcb-cdbb5c58b10e
+
+	/// Viti me i ri qe ka BPV per banor nga World Bank.
+	measure 'Viti i fundit (BPV)' =
+			CALCULATE (
+			    MAXX ( FILTER ( Ekonomia, NOT ISBLANK ( Ekonomia[Vlera] ) ), RELATED ( Periudha[Viti] ) ),
+			    Treguesi[Kodi i treguesit] = "GDP_PER_CAPITA_USD",
+			    REMOVEFILTERS ( Periudha )
+			)
+		formatString: 0
+		displayFolder: BPV (World Bank)
+		lineageTag: e205f952-e082-4798-939c-e12c13f722b6
+
+	measure 'BPV për banor – viti i fundit (USD)' =
+			VAR LastYear = [Viti i fundit (BPV)]
+			RETURN CALCULATE ( [BPV për banor (USD)], REMOVEFILTERS ( Periudha ), Periudha[Viti] = LastYear )
+		formatString: #,0
+		displayFolder: BPV (World Bank)
+		lineageTag: 19087498-21d2-4d77-a422-097b656734fa
+
+	measure 'Rritja e BPV-së – viti i fundit (%)' =
+			VAR LastYear = [Viti i fundit (BPV)]
+			RETURN CALCULATE ( [Rritja e BPV-së (%)], REMOVEFILTERS ( Periudha ), Periudha[Viti] = LastYear )
+		formatString: 0.0
+		displayFolder: BPV (World Bank)
+		lineageTag: 2a522b5e-a350-4fc6-81e5-2b29bf14031b
+
+	column SourceKey
+		dataType: int64
+		isHidden
+		lineageTag: 0b01eb8d-6ac4-483e-9cae-f4c205c4416b
+		summarizeBy: none
+		sourceColumn: SourceKey
+
+	column PeriodKey
+		dataType: int64
+		isHidden
+		lineageTag: 96df6a32-f567-4967-a956-4ca6aecc8f8f
+		summarizeBy: none
+		sourceColumn: PeriodKey
+
+	column IndicatorKey
+		dataType: int64
+		isHidden
+		lineageTag: 52885017-77f2-486b-83a6-c8a560b11aac
+		summarizeBy: none
+		sourceColumn: IndicatorKey
+
+	column Vlera
+		dataType: double
+		isHidden
+		lineageTag: 8fedc232-4f60-43d7-8e96-6de1c2671e68
+		summarizeBy: none
+		sourceColumn: Value
+
+	column ObservationType
+		dataType: string
+		isHidden
+		lineageTag: 7599db18-2641-490b-b301-85b1a5ec9b88
+		sourceColumn: ObservationType
+
+	column 'Lloji i vëzhgimit'
+		dataType: string
+		lineageTag: e6050e82-61f0-4358-b73b-848b253c2db4
+		sourceColumn: ObservationTypeSq
+
+	column 'Shkarkuar më (UTC)'
+		dataType: dateTime
+		isHidden
+		lineageTag: 5e14addc-24b0-4fec-9692-29e59c6f87f9
+		sourceColumn: DownloadedAtUtc
+
+	partition Ekonomia = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="report", Item="FactEconomy"]}[Data]
+				in
+				    Data
+

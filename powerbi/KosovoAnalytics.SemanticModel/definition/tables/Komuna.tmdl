@@ -1,0 +1,41 @@
+/// Komunat e Kosoves (emrat zyrtare) plus rreshti i Kosoves. Filtro 'Është Kosova gjithsej' qe mos me numru dy here.
+table Komuna
+	lineageTag: 70c5855b-0c5c-49fd-a1d1-8c871ec5de80
+
+	column MunicipalityKey
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: fa8e9920-2bab-4dd1-99c5-0f4f122b1677
+		summarizeBy: none
+		sourceColumn: MunicipalityKey
+
+	column 'Kodi i komunës'
+		dataType: string
+		lineageTag: ea23fa45-7d01-4d98-a818-2a2bb24480d2
+		sourceColumn: MunicipalityCode
+
+	column Komuna
+		dataType: string
+		lineageTag: d4917475-96f8-4e90-b6e2-e4d8e14d2ff9
+		sourceColumn: MunicipalityNameSq
+
+	column 'Është Kosova gjithsej'
+		dataType: boolean
+		lineageTag: 1e80b105-347c-4f06-9143-ee847b67b951
+		sourceColumn: IsKosovoTotal
+
+	column 'Komunë veriore'
+		dataType: boolean
+		lineageTag: 3c123896-0ef4-4546-a19d-11466f4014e1
+		sourceColumn: IsNorthern
+
+	partition Komuna = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="report", Item="DimMunicipality"]}[Data]
+				in
+				    Data
+

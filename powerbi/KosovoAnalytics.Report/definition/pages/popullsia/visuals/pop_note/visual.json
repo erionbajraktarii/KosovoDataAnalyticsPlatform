@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "pop_note",
+  "position": {
+    "x": 20,
+    "y": 668,
+    "z": 7000,
+    "width": 1240,
+    "height": 44,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Burimi: ASK. 2024 përfshin vlerësimet e ASK për 4 komunat veriore (POP-04). Në 2011 komunat veriore nuk u numëruan, prandaj ndryshimi 2011–2024 krahason vetëm personat e numëruar (POP-01).",
+                    "textStyle": {
+                      "fontSize": "9pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

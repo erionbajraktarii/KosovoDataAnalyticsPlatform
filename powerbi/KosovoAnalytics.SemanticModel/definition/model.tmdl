@@ -1,0 +1,29 @@
+/// Kosovo Data Analytics Platform: popullsia (ASK), tregu i punes (ASK AFP), BPV (World Bank) dhe IHCK (ASK). Lexon vetem skemen report ne SQL Server.
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+annotation PBI_QueryOrder = ["Komuna","Gjinia","Grupmosha","Periudha","Burimi","Treguesi","Popullsia","Ekonomia","Tregu i punës","SqlServer","SqlDatabase"]
+
+ref table Komuna
+ref table Gjinia
+ref table Grupmosha
+ref table Periudha
+ref table Burimi
+ref table Treguesi
+ref table Popullsia
+ref table Ekonomia
+ref table 'Tregu i punës'
+
+ref cultureInfo en-US
+

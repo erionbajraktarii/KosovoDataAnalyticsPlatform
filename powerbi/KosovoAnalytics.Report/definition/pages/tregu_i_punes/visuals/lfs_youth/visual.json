@@ -1,0 +1,106 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "lfs_youth",
+  "position": {
+    "x": 20,
+    "y": 430,
+    "z": 7000,
+    "height": 230,
+    "width": 1240,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Periudha"
+                    }
+                  },
+                  "Property": "Viti"
+                }
+              },
+              "queryRef": "Periudha.Viti",
+              "nativeQueryRef": "Viti",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tregu i punës"
+                    }
+                  },
+                  "Property": "Papunësia e të rinjve (%)"
+                }
+              },
+              "queryRef": "Tregu i punës.Papunësia e të rinjve (%)",
+              "nativeQueryRef": "Papunësia e të rinjve (%)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tregu i punës"
+                    }
+                  },
+                  "Property": "Të rinjtë NEET (%)"
+                }
+              },
+              "queryRef": "Tregu i punës.Të rinjtë NEET (%)",
+              "nativeQueryRef": "Të rinjtë NEET (%)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Të rinjtë 15-24 vjeç: papunësia dhe NEET (%)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

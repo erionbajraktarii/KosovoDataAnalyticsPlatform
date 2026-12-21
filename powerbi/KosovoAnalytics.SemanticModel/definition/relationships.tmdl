@@ -1,0 +1,52 @@
+relationship Popullsia_SourceKey_Burimi_SourceKey
+	fromColumn: Popullsia.SourceKey
+	toColumn: Burimi.SourceKey
+
+relationship Popullsia_PeriodKey_Periudha_PeriodKey
+	fromColumn: Popullsia.PeriodKey
+	toColumn: Periudha.PeriodKey
+
+relationship Popullsia_MunicipalityKey_Komuna_MunicipalityKey
+	fromColumn: Popullsia.MunicipalityKey
+	toColumn: Komuna.MunicipalityKey
+
+relationship Popullsia_SexKey_Gjinia_SexKey
+	fromColumn: Popullsia.SexKey
+	toColumn: Gjinia.SexKey
+
+relationship Popullsia_AgeGroupKey_Grupmosha_AgeGroupKey
+	fromColumn: Popullsia.AgeGroupKey
+	toColumn: Grupmosha.AgeGroupKey
+
+relationship Popullsia_IndicatorKey_Treguesi_IndicatorKey
+	fromColumn: Popullsia.IndicatorKey
+	toColumn: Treguesi.IndicatorKey
+
+relationship Ekonomia_SourceKey_Burimi_SourceKey
+	fromColumn: Ekonomia.SourceKey
+	toColumn: Burimi.SourceKey
+
+relationship Ekonomia_PeriodKey_Periudha_PeriodKey
+	fromColumn: Ekonomia.PeriodKey
+	toColumn: Periudha.PeriodKey
+
+relationship Ekonomia_IndicatorKey_Treguesi_IndicatorKey
+	fromColumn: Ekonomia.IndicatorKey
+	toColumn: Treguesi.IndicatorKey
+
+relationship 'Tregu i punës_SourceKey_Burimi_SourceKey'
+	fromColumn: 'Tregu i punës'.SourceKey
+	toColumn: Burimi.SourceKey
+
+relationship 'Tregu i punës_PeriodKey_Periudha_PeriodKey'
+	fromColumn: 'Tregu i punës'.PeriodKey
+	toColumn: Periudha.PeriodKey
+
+relationship 'Tregu i punës_SexKey_Gjinia_SexKey'
+	fromColumn: 'Tregu i punës'.SexKey
+	toColumn: Gjinia.SexKey
+
+relationship 'Tregu i punës_IndicatorKey_Treguesi_IndicatorKey'
+	fromColumn: 'Tregu i punës'.IndicatorKey
+	toColumn: Treguesi.IndicatorKey
+

@@ -1,0 +1,12 @@
+/// Serveri SQL ku ndodhet databaza KosovoAnalytics. Ndryshoje ketu ne nje kompjuter tjeter.
+expression SqlServer = "DESKTOP-8V1IE5B" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 655fd3ba-8691-4db8-b91f-e662e32d71c9
+
+	annotation PBI_ResultType = Text
+
+/// Databaza e projektit. Power BI lexon vetem skemen report.
+expression SqlDatabase = "KosovoAnalytics" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 52919a6f-0f9c-4413-b11c-f69ecdf14956
+
+	annotation PBI_ResultType = Text
+

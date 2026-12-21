@@ -1,0 +1,44 @@
+/// Gjithsej, Meshkuj, Femra.
+table Gjinia
+	lineageTag: a86caa68-4f35-4e18-bda9-965064e29216
+
+	column SexKey
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: f239807d-619c-495c-b74e-5c7eadf98776
+		summarizeBy: none
+		sourceColumn: SexKey
+
+	column 'Kodi i gjinisë'
+		dataType: string
+		lineageTag: cf8e865c-10c6-4770-a156-0714fba4d54a
+		sourceColumn: SexCode
+
+	column Gjinia
+		dataType: string
+		lineageTag: 81631e22-2c58-4d15-b008-3c8614de0b42
+		sourceColumn: SexNameSq
+		sortByColumn: Renditja
+
+	column 'Është gjithsej'
+		dataType: boolean
+		lineageTag: c9c665ed-44cd-454f-a2d5-8d366d7f74b2
+		sourceColumn: IsTotal
+
+	column Renditja
+		dataType: int64
+		isHidden
+		lineageTag: 003c8c9a-71b2-45a6-b9b0-765166d199c6
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition Gjinia = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="report", Item="DimSex"]}[Data]
+				in
+				    Data
+

@@ -1,0 +1,79 @@
+/// 34 burimet e regjistrit: titulli, botuesi, linku, metodologjia.
+table Burimi
+	lineageTag: 8b073bc8-1e61-4b40-beba-2b8e9dcc74f6
+
+	/// Shkarkimi me i ri nga burimet (UTC), per shenimin 'te dhenat te marra me' ne dashboard.
+	measure 'Të dhënat të marra më' = MAX ( MAX ( Popullsia[Shkarkuar më (UTC)] ), MAX ( MAX ( Ekonomia[Shkarkuar më (UTC)] ), MAX ( 'Tregu i punës'[Shkarkuar më (UTC)] ) ) )
+		formatString: dd.MM.yyyy
+		displayFolder: Burimi
+		lineageTag: bd04af0b-d643-4d51-b3fe-7169275889e8
+
+	/// Sa rreshta te dhenash ka nje burim ne raport. BLANK per burimet qe ende s'jane ngarkuar.
+	measure 'Vëzhgime në raport' = COUNTROWS ( Popullsia ) + COUNTROWS ( Ekonomia ) + COUNTROWS ( 'Tregu i punës' )
+		formatString: #,0
+		displayFolder: Burimi
+		lineageTag: 6361053b-cfca-44c4-92d0-3b4bafd08c15
+
+	column SourceKey
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 8f9b6f44-659e-4f7d-8832-bdca479e9a9b
+		summarizeBy: none
+		sourceColumn: SourceKey
+
+	column 'Kodi i burimit'
+		dataType: string
+		lineageTag: 4e891a9d-46f1-4cd0-adc8-10aa72996a3f
+		sourceColumn: SourceCode
+
+	column Fusha
+		dataType: string
+		lineageTag: 704c7682-abdf-4b81-8090-c193ea0e2da1
+		sourceColumn: DomainSq
+
+	column Titulli
+		dataType: string
+		lineageTag: a8ebc5a9-2f5e-4bc0-ba1c-4afc0327bc63
+		sourceColumn: TitleSq
+
+	column Botuesi
+		dataType: string
+		lineageTag: 130d651a-0029-46e6-9461-e5997319059f
+		sourceColumn: PublisherSq
+
+	column Linku
+		dataType: string
+		lineageTag: a162b26f-ae83-4aff-81ca-c58667e503cc
+		dataCategory: WebUrl
+		sourceColumn: UrlForReport
+
+	column Frekuenca
+		dataType: string
+		lineageTag: 7939e4ff-ee96-4980-b8a8-4a4d1b665256
+		sourceColumn: FrequencySq
+
+	column 'Njësia e burimit'
+		dataType: string
+		lineageTag: 2c3dba5d-c9a4-4ace-ad6f-96318a6eae41
+		sourceColumn: UnitSq
+
+	column Metodologjia
+		dataType: string
+		lineageTag: a68e1140-5aaf-443b-b4da-0c79ba5f365e
+		sourceColumn: MethodologySq
+
+	column 'Kushtet e ripërdorimit'
+		dataType: string
+		lineageTag: 75f78489-c3a3-40cc-a1e8-2c76364818a0
+		sourceColumn: ReuseTermsSq
+
+	partition Burimi = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="report", Item="DimSource"]}[Data]
+				in
+				    Data
+

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "lfs_note",
+  "position": {
+    "x": 20,
+    "y": 668,
+    "z": 8000,
+    "width": 1240,
+    "height": 44,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Burimi: ASK, Anketa e Fuqisë Punëtore (EMP-01). Vlerat janë përqindje dhe nuk mblidhen. Kartat tregojnë vitin më të fundit me të dhëna.",
+                    "textStyle": {
+                      "fontSize": "9pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

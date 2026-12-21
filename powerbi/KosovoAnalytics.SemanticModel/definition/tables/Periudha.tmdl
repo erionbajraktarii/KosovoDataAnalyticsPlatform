@@ -1,0 +1,81 @@
+/// Vitet, tremujoret dhe muajt 2000-2030. Nuk eshte tabele datash ditore.
+table Periudha
+	lineageTag: a1ca01ce-ee1b-4668-9294-5edfb372f209
+
+	column PeriodKey
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 0b5b41d3-1a17-412f-95c4-4ddbe96b6e31
+		summarizeBy: none
+		sourceColumn: PeriodKey
+
+	column 'Kodi i periudhës'
+		dataType: string
+		lineageTag: 84f2da50-e812-4ba3-a935-07359e522342
+		sourceColumn: PeriodCode
+
+	/// Year / Quarter / Month - per DAX, mos e perkthe
+	column PeriodType
+		dataType: string
+		isHidden
+		lineageTag: 40537498-ebf8-4c5d-9267-dc483f955e62
+		sourceColumn: PeriodType
+
+	column 'Lloji i periudhës'
+		dataType: string
+		lineageTag: f8e8e072-ef7d-4ad1-9618-c0ce29b62788
+		sourceColumn: PeriodTypeSq
+
+	column Periudha
+		dataType: string
+		lineageTag: 93599e8c-e7b6-4c73-992e-5518412f33b3
+		sourceColumn: PeriodNameSq
+		sortByColumn: Renditja
+
+	column Viti
+		dataType: int64
+		lineageTag: 07a43c43-e5b9-4631-8420-b36703ef5a31
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Tremujori
+		dataType: int64
+		lineageTag: 5e474ec2-2a2f-4924-9e8f-d4122c48d691
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column Muaji
+		dataType: int64
+		lineageTag: 3b6a29d3-2e0b-4260-8108-1357741209ab
+		summarizeBy: none
+		sourceColumn: Month
+
+	column 'Data e fillimit'
+		dataType: dateTime
+		formatString: dd.MM.yyyy
+		lineageTag: e1c8f677-b2dd-4857-9edf-d654485e8d51
+		sourceColumn: StartDate
+
+	column 'Data e mbarimit'
+		dataType: dateTime
+		formatString: dd.MM.yyyy
+		lineageTag: 3e794722-bea3-40ae-b6ea-7524296cdcad
+		sourceColumn: EndDate
+
+	column Renditja
+		dataType: int64
+		isHidden
+		lineageTag: 27a2891d-5e5e-41bd-bf57-1719b3176b8e
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition Periudha = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="report", Item="DimPeriod"]}[Data]
+				in
+				    Data
+

@@ -1,0 +1,153 @@
+/// Anketa e Fuqise Punetore (EMP-01): 9 tregues ne perqindje, 2012-2024, sipas gjinise.
+table 'Tregu i punës'
+	lineageTag: 8d6150e0-b185-4046-85e1-42e37f1c0b2e
+
+	/// Nje tregues, nje vit. Pa filter gjinie merr 'Gjithsej' te ASK. Perqindjet nuk mblidhen kurre.
+	measure 'Vlera e tregut të punës (%)' =
+			VAR SexFiltered = ISFILTERED ( Gjinia )
+			RETURN
+			    IF (
+			        HASONEVALUE ( Treguesi[Kodi i treguesit] ) && HASONEVALUE ( Periudha[Viti] ),
+			        CALCULATE (
+			            SUM ( 'Tregu i punës'[Vlera] ),
+			            KEEPFILTERS ( FILTER ( ALL ( Gjinia[Është gjithsej] ), SexFiltered || Gjinia[Është gjithsej] ) ),
+			            Periudha[PeriodType] = "Year"
+			        )
+			    )
+		formatString: 0.0
+		isHidden
+		displayFolder: Baza
+		lineageTag: 923d2438-41ba-47c9-b44c-d0bf36acb432
+
+	measure 'Shkalla e papunësisë (%)' = CALCULATE ( [Vlera e tregut të punës (%)], Treguesi[Kodi i treguesit] = "LFS_UNEMPLOYMENT_15_64" )
+		formatString: 0.0
+		displayFolder: Tregu i punës
+		lineageTag: 6819601f-5760-4e95-bd9f-6c341ee399ef
+
+	measure 'Shkalla e punësimit (%)' = CALCULATE ( [Vlera e tregut të punës (%)], Treguesi[Kodi i treguesit] = "LFS_EMPLOYMENT_15_64" )
+		formatString: 0.0
+		displayFolder: Tregu i punës
+		lineageTag: ad78fee8-96bd-4832-a455-ff75b0c13ddd
+
+	measure 'Shkalla e pjesëmarrjes (%)' = CALCULATE ( [Vlera e tregut të punës (%)], Treguesi[Kodi i treguesit] = "LFS_PARTICIPATION_15_64" )
+		formatString: 0.0
+		displayFolder: Tregu i punës
+		lineageTag: fbb19f8b-ce41-4810-967e-41f513d64e9c
+
+	measure 'Papunësia e të rinjve (%)' = CALCULATE ( [Vlera e tregut të punës (%)], Treguesi[Kodi i treguesit] = "LFS_YOUTH_UNEMPLOYMENT_15_24" )
+		formatString: 0.0
+		displayFolder: Tregu i punës
+		lineageTag: 28a6aa58-d226-4efb-a056-1a3195ae0410
+
+	measure 'Të rinjtë NEET (%)' = CALCULATE ( [Vlera e tregut të punës (%)], Treguesi[Kodi i treguesit] = "LFS_YOUTH_NEET_15_24" )
+		formatString: 0.0
+		displayFolder: Tregu i punës
+		lineageTag: b8856e35-bc47-4f8f-9371-18a6f4fafb28
+
+	/// Shkalla e punesimit te meshkujve minus ajo e femrave, ne pike perqindjeje.
+	measure 'Hendeku gjinor në punësim (pp)' =
+			CALCULATE ( [Shkalla e punësimit (%)], Gjinia[Kodi i gjinisë] = "M" )
+			    - CALCULATE ( [Shkalla e punësimit (%)], Gjinia[Kodi i gjinisë] = "F" )
+		formatString: 0.0
+		displayFolder: Tregu i punës
+		lineageTag: 8fb22afb-05e4-48ce-a1dd-c770db64a92b
+
+	/// Viti me i ri qe ka vlera ne Anketen e Fuqise Punetore.
+	measure 'Viti i fundit (AFP)' =
+			CALCULATE (
+			    MAXX ( FILTER ( 'Tregu i punës', NOT ISBLANK ( 'Tregu i punës'[Vlera] ) ), RELATED ( Periudha[Viti] ) ),
+			    REMOVEFILTERS ( Periudha )
+			)
+		formatString: 0
+		displayFolder: Viti i fundit
+		lineageTag: dafc5d8b-7c26-4287-bda9-9deca7d8c608
+
+	measure 'Papunësia – viti i fundit (%)' =
+			VAR LastYear = [Viti i fundit (AFP)]
+			RETURN CALCULATE ( [Shkalla e papunësisë (%)], REMOVEFILTERS ( Periudha ), Periudha[Viti] = LastYear )
+		formatString: 0.0
+		displayFolder: Viti i fundit
+		lineageTag: dba5f486-c47b-4a59-8e56-2cdcdbed973a
+
+	measure 'Punësimi – viti i fundit (%)' =
+			VAR LastYear = [Viti i fundit (AFP)]
+			RETURN CALCULATE ( [Shkalla e punësimit (%)], REMOVEFILTERS ( Periudha ), Periudha[Viti] = LastYear )
+		formatString: 0.0
+		displayFolder: Viti i fundit
+		lineageTag: e1aa6fbd-6cd7-4633-bbdc-b414f34f84f4
+
+	measure 'Papunësia e të rinjve – viti i fundit (%)' =
+			VAR LastYear = [Viti i fundit (AFP)]
+			RETURN CALCULATE ( [Papunësia e të rinjve (%)], REMOVEFILTERS ( Periudha ), Periudha[Viti] = LastYear )
+		formatString: 0.0
+		displayFolder: Viti i fundit
+		lineageTag: aaa684d9-0dd5-4395-8fbe-bbbb77667c9d
+
+	measure 'Hendeku gjinor – viti i fundit (pp)' =
+			VAR LastYear = [Viti i fundit (AFP)]
+			RETURN CALCULATE ( [Hendeku gjinor në punësim (pp)], REMOVEFILTERS ( Periudha ), Periudha[Viti] = LastYear )
+		formatString: 0.0
+		displayFolder: Viti i fundit
+		lineageTag: 65cda539-d949-4fea-a615-2ba816ecd343
+
+	column SourceKey
+		dataType: int64
+		isHidden
+		lineageTag: ec2b2045-5e98-426a-9987-96f65a670e06
+		summarizeBy: none
+		sourceColumn: SourceKey
+
+	column PeriodKey
+		dataType: int64
+		isHidden
+		lineageTag: ccc32c7e-34cb-410e-9888-4cc1f77c7368
+		summarizeBy: none
+		sourceColumn: PeriodKey
+
+	column SexKey
+		dataType: int64
+		isHidden
+		lineageTag: 6c929e1c-d23b-489a-baef-6b2e044a6014
+		summarizeBy: none
+		sourceColumn: SexKey
+
+	column IndicatorKey
+		dataType: int64
+		isHidden
+		lineageTag: 1435271c-b216-4097-bdbd-dc2a7dd33421
+		summarizeBy: none
+		sourceColumn: IndicatorKey
+
+	column Vlera
+		dataType: double
+		isHidden
+		lineageTag: 93ce9a7c-279f-4172-aa6d-765d6732de41
+		summarizeBy: none
+		sourceColumn: Value
+
+	column ObservationType
+		dataType: string
+		isHidden
+		lineageTag: b869a971-850c-463d-9b18-04ac4d1da01b
+		sourceColumn: ObservationType
+
+	column 'Lloji i vëzhgimit'
+		dataType: string
+		lineageTag: 4779dc1a-6370-456c-9399-b87adf8fd256
+		sourceColumn: ObservationTypeSq
+
+	column 'Shkarkuar më (UTC)'
+		dataType: dateTime
+		isHidden
+		lineageTag: 7c76ac92-ee31-4d13-bbea-cc853a98dc12
+		sourceColumn: DownloadedAtUtc
+
+	partition 'Tregu i punës' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="report", Item="FactLabourMarket"]}[Data]
+				in
+				    Data
+
