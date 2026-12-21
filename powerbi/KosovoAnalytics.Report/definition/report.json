@@ -37,6 +37,17 @@
           "type": "BaseTheme"
         }
       ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "komunat_e_kosoves.topojson",
+          "path": "komunat_e_kosoves.topojson",
+          "type": "ShapeMap"
+        }
+      ]
     }
   ],
   "settings": {

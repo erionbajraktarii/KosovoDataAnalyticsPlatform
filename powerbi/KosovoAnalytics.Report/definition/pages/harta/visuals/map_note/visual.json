@@ -1,0 +1,46 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "map_note",
+  "position": {
+    "x": 20,
+    "y": 632,
+    "z": 3000,
+    "width": 1240,
+    "height": 80,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Harta lidhet me kodet tona të komunave (p.sh. PRI, MIV), jo me emrat. Komunat veriore nuk kanë ndryshim 2011–2024: në vitin 2011 nuk u numëruan.",
+                    "textStyle": {
+                      "fontSize": "9pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Kufijtë: geoBoundaries (ADM2) nga të dhënat e OpenStreetMap – © kontribuuesit e OpenStreetMap, licenca CC BY-SA 2.0. Të dhënat: ASK (POP-01, POP-04).",
+                    "textStyle": {
+                      "fontSize": "9pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

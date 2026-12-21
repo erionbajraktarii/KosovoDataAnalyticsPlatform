@@ -91,6 +91,21 @@ table Popullsia
 		displayFolder: Popullsia
 		lineageTag: da532d39-40c0-41c8-9e19-5c31cb3093ec
 
+	/// Ndryshimi i te numeruarve 2011 -> 2024 per nje komune; BLANK per rreshtin e Kosoves dhe per veriun (pa te dhena 2011).
+	measure 'Ndryshimi 2011–2024 sipas komunës (%)' =
+			IF (
+			    HASONEVALUE ( Komuna[Komuna] ) && NOT SELECTEDVALUE ( Komuna[Është Kosova gjithsej] ),
+			    [Ndryshimi 2011–2024 (%)]
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Për grafikë
+		lineageTag: 76273782-8edc-4034-8614-689e8aa17efd
+
+	/// Emri zyrtar i komunes per tooltip-in e hartes (harta lidhet me kodin, jo me emrin).
+	measure 'Emri i komunës' = SELECTEDVALUE ( Komuna[Komuna] )
+		displayFolder: Për grafikë
+		lineageTag: 3f1c7a52-9d4e-4b8a-a6e1-2c5d8f0b7e41
+
 	column SourceKey
 		dataType: int64
 		isHidden

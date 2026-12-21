@@ -46,3 +46,24 @@ def test_source_register_loads_and_cleans_urls():
     assert len(register) == 34
     world_bank = register[register["source_code"] == "ECO-08"].iloc[0]
     assert pd.isna(world_bank["url_sq"])                         # "Nuk ka version në shqip" -> NULL
+
+
+def test_municipality_map_matches_every_municipality_code():
+    import json
+    from src.gold import municipality_map
+
+    reference = municipalities.load_reference()
+    names = {r.municipality_code: r.map_name for r in reference[~reference["is_kosovo_total"]].itertuples()}
+    topology = json.loads(municipality_map.SOURCE_MAP.read_text(encoding="utf-8"))
+    shapes = [g["properties"]["shapeName"] for g in next(iter(topology["objects"].values()))["geometries"]]
+    assert len(shapes) == 38
+    assert municipality_map.check_map_names(names, shapes) == []
+
+
+def test_municipality_map_check_catches_a_missing_shape():
+    from src.gold.municipality_map import check_map_names
+
+    problems = check_map_names({"PRI": "Municipality of Pristina", "MIV": "Municipality of North Mitrovica"},
+                               ["Municipality of Pristina", "Municipality of Mitrovica"])
+    assert "no shape for municipality codes ['MIV']" in problems[0]
+    assert "Municipality of Mitrovica" in problems[1]
