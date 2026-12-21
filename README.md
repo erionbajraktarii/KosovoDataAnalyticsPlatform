@@ -4,6 +4,9 @@ Platformë analitike që mbledh statistikat zyrtare të Kosovës (popullsia, tre
 i pastron dhe i kontrollon në SQL Server sipas shtresave **Bronze → Silver → Gold**, dhe i paraqet
 në një dashboard **Power BI në gjuhën shqipe**. Gjithçka punon lokalisht, pa kosto cloud.
 
+**Udhëzuesi i detajuar i projektit** (si funksionon, teknologjitë, çdo skedar dhe funksion):
+https://erionbajraktarii.github.io/KosovoDataAnalyticsPlatform/
+
 ![Python](https://img.shields.io/badge/Python-3.13-blue) ![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-red)
 ![Power BI](https://img.shields.io/badge/Power%20BI-PBIP-yellow) ![Testet](https://img.shields.io/badge/pytest-30%20teste-green)
 
