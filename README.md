@@ -5,19 +5,34 @@ i pastron dhe i kontrollon në SQL Server sipas shtresave **Bronze → Silver �
 në një dashboard **Power BI në gjuhën shqipe**. Gjithçka punon lokalisht, pa kosto cloud.
 
 ![Python](https://img.shields.io/badge/Python-3.13-blue) ![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-red)
-![Power BI](https://img.shields.io/badge/Power%20BI-PBIP-yellow) ![Testet](https://img.shields.io/badge/pytest-28%20teste-green)
+![Power BI](https://img.shields.io/badge/Power%20BI-PBIP-yellow) ![Testet](https://img.shields.io/badge/pytest-30%20teste-green)
 
 ## Çfarë tregon dashboard-i
 
 | Faqja | Përmbajtja |
 |---|---|
 | **Popullsia** | Regjistrimet 2011 dhe 2024, popullsia sipas komunës, piramida e moshës sipas gjinisë |
+| **Harta e komunave** | Dy harta të 38 komunave: popullsia 2024 dhe ndryshimi 2011–2024 (rritje / rënie) |
 | **Tregu i punës** | Papunësia, punësimi, të rinjtë dhe NEET sipas gjinisë, 2012–2024 (Anketa e Fuqisë Punëtore) |
 | **Ekonomia** | BPV për banor dhe rritja e BPV-së (World Bank), inflacioni mujor 2002–2026 (IHÇK, ASK) |
 | **Burimet** | Burimet e përdorura me linqe, data e shkarkimit dhe rregullat e leximit të shifrave |
 
 Shifrat kryesore (të kontrolluara kundrejt burimit): popullsia 2024 **1.602.515** (me vlerësimet e ASK
 për veriun), popullsia 2011 **1.739.825**, papunësia 2024 **10,8 %**, inflacioni nëntor 2026 **5,9 %**.
+
+Raporti i plotë në PDF: [powerbi/KosovoAnalytics.pdf](powerbi/KosovoAnalytics.pdf).
+
+![Popullsia](powerbi/screenshots/1_popullsia.png)
+![Harta e komunave](powerbi/screenshots/2_harta.png)
+
+<details>
+<summary>Faqet e tjera: Tregu i punës, Ekonomia, Burimet</summary>
+
+![Tregu i punës](powerbi/screenshots/3_tregu_i_punes.png)
+![Ekonomia](powerbi/screenshots/4_ekonomia.png)
+![Burimet](powerbi/screenshots/5_burimet.png)
+
+</details>
 
 ## Arkitektura
 
@@ -104,10 +119,15 @@ python -m src.pipeline.run_all --skip-download   # pa internet, nga skedarët Br
 
 # 4. Testet
 python -m pytest
+
+# 5. Harta (vetëm kur ndryshojnë kufijtë ose config/municipalities.csv)
+python -m src.gold.municipality_map
 ```
 
 Pastaj hap `powerbi/KosovoAnalytics.pbip` në Power BI Desktop. Nëse serveri SQL ka emër tjetër,
 ndrysho parametrin `SqlServer` (Transform data → Manage parameters) dhe bëj Refresh.
+Harta përdor vizualin **Shape map** me skedarin TopoJSON që ruhet brenda raportit
+(`powerbi/KosovoAnalytics.Report/StaticResources/RegisteredResources/`).
 
 Kontrollet e databazës (vetëm lexim, çdo rresht duhet të thotë `OK`) gjenden në `sql/checks/`.
 
@@ -115,22 +135,21 @@ Kontrollet e databazës (vetëm lexim, çdo rresht duhet të thotë `OK`) gjende
 
 ```
 config/          cilësimet, burimet, listat e referencave (komunat, gjinia, grupmoshat, treguesit)
+config/geo/      kufijtë origjinalë të komunave (geoBoundaries, TopoJSON)
 docs/            regjistri i burimeve
 sql/             skriptet e numëruara 01-06 dhe kontrollet në sql/checks/
 src/ingestion/   shkarkimi (World Bank, klienti PxWeb, tabelat e ASK-së)
 src/transformation/  Bronze -> Silver
 src/validation/  kontrollet e popullsisë
-src/gold/        listat e referencave dhe kalendari për dimensionet Gold
+src/gold/        listat e referencave, kalendari dhe harta e komunave (municipality_map)
 src/pipeline/    pikat e nisjes: run_all, run_population, run_economy, run_employment, run_gold_*
 src/database/    lidhja, auditimi, ngarkimi i Silver
 tests/           testet pytest
-powerbi/         projekti Power BI (modeli TMDL dhe raporti PBIR)
+powerbi/         projekti Power BI (modeli TMDL dhe raporti PBIR), PDF-ja dhe pamjet e ekranit
 ```
 
 ## Kufizimet
 
-- Harta e komunave nuk është përfshirë: hartat e integruara të Power BI nuk i njohin me siguri komunat
-  e Kosovës; kërkohet një hartë me forma (TopoJSON).
 - Dataset-et e tjera të regjistrit (p.sh. pagat ECO-06, tregu i punës tremujor EMP-08, BQK) nuk janë ngarkuar ende.
 - Shkarkimet bëhen me dorë (`run_all`); planifikimi automatik (Task Scheduler) nuk është konfiguruar.
 
@@ -138,3 +157,7 @@ powerbi/         projekti Power BI (modeli TMDL dhe raporti PBIR)
 
 Të dhënat i takojnë Agjencisë së Statistikave të Kosovës (ASK) dhe Bankës Botërore. Ripërdorimi i të
 dhënave të ASK-së lejohet me përmendjen e burimit; të dhënat e Bankës Botërore janë nën CC BY 4.0.
+
+Kufijtë e komunave: [geoBoundaries](https://www.geoboundaries.org/) (ADM2, Kosova) nga të dhënat e
+OpenStreetMap – © kontribuuesit e OpenStreetMap, licenca CC BY-SA 2.0. Format-it origjinal i ndryshohen
+vetëm vetitë: çdo formë mban kodin tonë të komunës (`kodi`) dhe emrin zyrtar (`komuna`).
